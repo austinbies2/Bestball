@@ -7,8 +7,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* A draft-room board: white card, peel-off position stickers, football-leather header */
-:root{color-scheme:light dark;--bg:#fff;--ink:#231411;--dim:#6d5a54;--line:#e3d9d4;--slot:#f4eeea;--top:#6a2a1b;--red:#c4161f;--redbg:#fde4e2;--same:#6b2fa8;--wk:#00706b;--tag:#fff;--low:#1b5fa8;--btn:#231411;--btnink:#fff;--fill:#a9674f}
-@media(prefers-color-scheme:dark){:root{--bg:#1d1412;--ink:#f7ece6;--dim:#bda69d;--line:#43302b;--slot:#2b1e1b;--top:#4d1d12;--red:#ff8278;--redbg:#4e1a18;--same:#c79bf5;--wk:#5fd6cc;--tag:#1d1412;--low:#8fc1f5;--btn:#f7ece6;--btnink:#1d1412;--fill:#c58770}}
+:root{color-scheme:light dark;--bg:#fff;--ink:#231411;--dim:#6d5a54;--line:#e3d9d4;--slot:#f4eeea;--top:#6a2a1b;--red:#c4161f;--redbg:#fde4e2;--same:#6b2fa8;--wk:#00706b;--tag:#fff;--low:#1b5fa8;--mid:#786d69;--under:#0a4fc4;--over:#c00d18;--btn:#231411;--btnink:#fff;--fill:#a9674f}
+@media(prefers-color-scheme:dark){:root{--bg:#1d1412;--ink:#f7ece6;--dim:#bda69d;--line:#43302b;--slot:#2b1e1b;--top:#4d1d12;--red:#ff8278;--redbg:#4e1a18;--same:#c79bf5;--wk:#5fd6cc;--tag:#1d1412;--low:#8fc1f5;--mid:#94877f;--under:#4a97ff;--over:#ff4d48;--btn:#f7ece6;--btnink:#1d1412;--fill:#c58770}}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -55,7 +55,7 @@ section{padding-block:14px 28px}
 #pos{gap:4px;margin:0}#pos button{flex:none;min-height:38px;padding:2px 7px;font-size:14px}
 .pos button[aria-pressed=true]{background:var(--btn);color:var(--btnink)}
 .legend{display:flex;gap:12px;flex:none;font-size:13px;line-height:1.2;padding-bottom:5px;border-bottom:1px solid var(--line);margin-inline:-16px;padding-inline:16px;color:var(--dim);white-space:nowrap;overflow:hidden}
-.legend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.legend s{text-decoration:none}.legend>span{flex:none}.legend em{display:none;font-style:normal}.legend.tight em{display:inline}.legend.tight{gap:10px}.legend.tight s{display:none}#key #lgAdp{margin-left:-12px}.legend i.g{width:34px;height:14px;line-height:13px;border-radius:7px;padding:0 4px;font-style:normal;font-weight:700;color:var(--tag);background:linear-gradient(90deg in oklab,var(--under),var(--mid),var(--over));vertical-align:-2px}.legend i.g b{float:right}.legend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:4px;vertical-align:-1px}
 #list{flex:1;overflow-y:auto;overscroll-behavior:contain;margin-inline:-16px;padding-inline:16px;-webkit-overflow-scrolling:touch}
 .pl{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line);margin-inline:-16px;padding:1px 10px 1px 16px;height:36px}
 .ht{margin-inline:-16px;padding-inline:16px}
@@ -78,7 +78,7 @@ section{padding-block:14px 28px}
  <div id="dLive" hidden>
   <div id="find"><input id="q" type="search" placeholder="Search" aria-label="Search player or team" autocomplete="off" autocorrect="off">
   <div class="pos" id="pos" role="group" aria-label="Position"></div></div>
-  <div class="legend"><span><i style="background:var(--same)"></i>Same team</span><span><i style="background:var(--wk)"></i>Week 17</span><span><i style="background:linear-gradient(90deg,#ffdd6b,#f55)"></i>Repeat pair</span><span id="lgAdp" hidden></span></div>
+  <div class="legend" id="key"><span id="lgAdp" hidden></span><span><i style="background:var(--same)"></i><s>Same team</s><em>Team</em></span><span><i style="background:var(--wk)"></i>Week 17</span><span><i style="background:linear-gradient(90deg,#ffdd6b,#f55)"></i>Repeat<s> pair</s></span><span id="lgAim" hidden><i class="g">−<b>+</b></i>Target</span></div>
   <div id="list"></div>
  </div></div></section>
 
@@ -103,7 +103,7 @@ section{padding-block:14px 28px}
 .pr.ht{width:calc(100% + 32px);padding-inline:16px}
 .blk{margin-top:26px}
 .bar u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
-.low{color:var(--low);font-weight:600}.up{color:var(--wk);font-weight:600}
+.aim{flex:none;display:inline-block;width:18px;height:18px;border-radius:50%;font-size:15px;line-height:17px;font-weight:700;text-align:center;color:var(--tag);background:var(--mid)}.up{color:var(--wk);font-weight:600}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;margin-top:6px}
 #exFind input,#exFind select,#adFind input,#nwFind input,#adFind select,#nwFind select{min-height:38px;padding:4px 10px}#exFind .pos,#adFind .pos,#nwFind .pos{margin-top:6px}#exFind .pos button,#adFind .pos button,#nwFind .pos button{min-height:36px}
 #nwFind,#adFind{position:sticky;top:0;z-index:2;background:var(--bg);padding-block:10px;border-bottom:1px solid var(--line)}
@@ -557,9 +557,10 @@ const inT=t=>!ui.exT||(ui.exT==='-'?!t.tour:t.tour===ui.exT);
 const filtOpts=()=>{if(ui.exT&&ui.exT!=='-'&&!docs['tours/'+ui.exT])ui.exT='';return tourOpts(ui.exT,`<option value="">All tournaments</option><option value="-"${ui.exT==='-'?' selected':''}>No tournament</option>`)};
 const target=i=>docs['targets/'+i]?.t;
 /* on target means the closest whole number of teams */
-function aim(i,k,tot){const t=target(i);if(t==null||!tot)return null;const want=Math.round(t/100*tot),g=want-k;return{t,g,s:g>0?'low':g<0?'high':'on'}}
-const aimText=a=>a.s==='on'?`<span>● On ${a.t}% target</span>`:a.s==='low'?`<span class="low">▼ Below ${a.t}% target by ${a.g} ${a.g===1?'team':'teams'}</span>`:`<span class="red">▲ Above ${a.t}% target by ${-a.g} ${a.g===-1?'team':'teams'}</span>`;
-const aimDot=a=>a?a.s==='low'?'<span class="low small" aria-label="below target">▼</span>':a.s==='high'?'<span class="red small" aria-label="above target">▲</span>':'<span class="small" aria-label="on target">●</span>':'';
+function aim(i,k,tot){const t=target(i);if(t==null||!tot)return null;const want=Math.round(t/100*tot),g=want-k;return{t,g,off:Math.abs(k/tot*100-t),s:g>0?'low':g<0?'high':'on'}}
+const aimDot=a=>{if(!a)return'';const x=a.s==='on'?0:Math.round(25+75*Math.min(1,a.off/10));
+  return`<span class="aim" role="img" aria-label="${a.s==='on'?'on':a.s==='low'?'below':'above'} target"${x?` style="background:color-mix(in oklab,var(--${a.s==='low'?'under':'over'}) ${x}%,var(--mid))"`:''}>${a.s==='on'?'=':a.s==='low'?'−':'+'}</span>`};
+const aimText=a=>aimDot(a)+(a.s==='on'?` On ${a.t}% target`:` ${a.s==='low'?'Below':'Above'} ${a.t}% target by ${Math.abs(a.g)} ${Math.abs(a.g)===1?'team':'teams'}`);
 const saveTeam=t=>{const{id,...d}=t;put('teams/'+id,d)};
 const cur=()=>teams().find(t=>t.id===ui.cur&&!t.done);
 /* on[playerId] = Set of team ids */
@@ -648,7 +649,8 @@ function draft(){const t=cur(),s=cfg(),openD=teams().filter(x=>!x.done);$('dLive
   const mark=`<div class="mark" id="mark">Your pick, ${t.slot?'#'+mid:'about #'+mid}</div>`;
   // ADP change over the range picked on the ADP tab. Sample numbers stay out of real drafts
   const sp=H&&!(H.sample&&ui.mode==='real')?adpSpan():null,mv=sp&&sp.A&&sp.A!==sp.B;
-  $('lgAdp').hidden=!mv;if(mv)$('lgAdp').textContent='▲ ADP, '+(sp.R==='c'?'custom':span(s.days[sp.R]));
+  $('lgAdp').hidden=!mv;if(mv)$('lgAdp').innerHTML='▲ADP '+(sp.R==='c'?'custom':(x=>`<s>${span(x)}</s><em>${x%7?x+'d':x/7+'w'}</em>`)(s.days[sp.R]));
+  const aims=tot>0&&Object.keys(docs).some(k=>k.startsWith('targets/'));$('lgAim').hidden=!aims;$('key').classList.toggle('tight',!!aims);
   const shift=p=>{if(!mv)return'';const v=H.pl[p.id]?.v,a=v?.get(sp.A),b=v?.get(sp.B),d=a&&b?Math.round((a-b)*10)/10:0,n=Math.abs(d);
     return`<span class="mv ${d>0?'u':'d'}"${d?` aria-label="ADP ${d>0?'up':'down'} ${n}"`:''}>${d?(d>0?'▲':'▼')+(n<10?n.toFixed(1):Math.round(n)):''}</span>`};
   const row=p=>{const w=judge(on,p,t.picks,s)[0],x=w?w.h:0,c=mates(p,t.picks,o),rk=rank.get(p.id);
