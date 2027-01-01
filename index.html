@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Best ball pair tracker</title>
+<title>BEST BALL WINGMAN</title>
 <meta name="claude:search" content="A phone-friendly companion for best ball fantasy football drafts. Log your picks and see how often each available player already shares a team with the players you hold, plus NFL team and Week 17 correlation. Also has a roster view, player exposures by tournament with target exposures, saved teams, an ADP tab with daily and weekly risers and fallers, player news, practice drafts and backup. Other names: exposure tracker, draft companion, ADP tracker.">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Best ball">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Wingman">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* A draft-room board: white card, peel-off position stickers, football-leather header */
-:root{color-scheme:light dark;--bg:#fff;--ink:#231411;--dim:#6d5a54;--line:#e3d9d4;--slot:#f4eeea;--top:#6a2a1b;--red:#c4161f;--redbg:#fde4e2;--same:#6b2fa8;--wk:#00706b;--tag:#fff;--low:#1b5fa8;--mid:#786d69;--under:#0a4fc4;--over:#c00d18;--btn:#231411;--btnink:#fff;--fill:#a9674f}
-@media(prefers-color-scheme:dark){:root{--bg:#1d1412;--ink:#f7ece6;--dim:#bda69d;--line:#43302b;--slot:#2b1e1b;--top:#4d1d12;--red:#ff8278;--redbg:#4e1a18;--same:#c79bf5;--wk:#5fd6cc;--tag:#1d1412;--low:#8fc1f5;--mid:#94877f;--under:#4a97ff;--over:#ff4d48;--btn:#f7ece6;--btnink:#1d1412;--fill:#c58770}}
+:root{color-scheme:light dark;--bg:#fff;--ink:#231411;--dim:#6d5a54;--line:#e3d9d4;--slot:#f4eeea;--top:#6a2a1b;--red:#c4161f;--redbg:#fde4e2;--same:#6b2fa8;--wk:#00706b;--tag:#fff;--low:#1b5fa8;--under:#0845ad;--over:#a80812;--btn:#231411;--btnink:#fff;--fill:#a9674f}
+@media(prefers-color-scheme:dark){:root{--bg:#1d1412;--ink:#f7ece6;--dim:#bda69d;--line:#43302b;--slot:#2b1e1b;--top:#4d1d12;--red:#ff8278;--redbg:#4e1a18;--same:#c79bf5;--wk:#5fd6cc;--tag:#1d1412;--low:#8fc1f5;--under:#62a6ff;--over:#ff6a63;--btn:#f7ece6;--btnink:#1d1412;--fill:#c58770}}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -33,7 +33,7 @@ input,select,textarea{font-size:16px;min-height:44px;width:100%;border:1px solid
 <style>
 header{background:var(--top);color:#fff}
 header .wrap{display:flex;align-items:center;gap:8px;padding-block:5px}header .seg button{min-height:34px;padding:2px 12px}
-header h1{font-size:22px;font-weight:700;line-height:1;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#setB{min-height:36px;padding:2px 10px;font-size:15px;background:none;color:#fff;border-color:#ffffff80}#setB[aria-current]{background:#fff;color:#4d1d12}
+header h1{font-size:19px;font-weight:700;line-height:.95;flex:1;min-width:0;letter-spacing:.3px}header h1 span{display:inline-block}#setB{min-height:36px;padding:2px 10px;font-size:15px;background:none;color:#fff;border-color:#ffffff80}#setB[aria-current]{background:#fff;color:#4d1d12}
 .seg{display:flex;border:1px solid #ffffff80;border-radius:6px;overflow:hidden}
 .seg button{border:0;border-radius:0;background:none;color:#fff;padding:4px 12px;font-size:15px}
 .seg button[aria-pressed=true]{background:#fff;color:#4d1d12}
@@ -41,7 +41,7 @@ header h1{font-size:22px;font-weight:700;line-height:1;flex:1;white-space:nowrap
 main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
 section{padding-block:14px 28px}
 </style>
-<header><div class="wrap"><h1>Best ball pairs</h1>
+<header><div class="wrap"><h1>BEST BALL <span>WINGMAN</span></h1>
 <div class="seg" role="group" aria-label="Which teams to use"><button data-act="mode" data-v="practice">Practice</button><button data-act="mode" data-v="real">Real</button></div><button id="setB" data-act="tab" data-v="setup">Setup</button></div></header>
 <div id="note" hidden><div class="wrap" id="noteT" role="status"></div></div>
 
@@ -55,7 +55,7 @@ section{padding-block:14px 28px}
 #pos{gap:4px;margin:0}#pos button{flex:none;min-height:38px;padding:2px 7px;font-size:14px}
 .pos button[aria-pressed=true]{background:var(--btn);color:var(--btnink)}
 .legend{display:flex;gap:12px;flex:none;font-size:13px;line-height:1.2;padding-bottom:5px;border-bottom:1px solid var(--line);margin-inline:-16px;padding-inline:16px;color:var(--dim);white-space:nowrap;overflow:hidden}
-.legend s{text-decoration:none}.legend>span{flex:none}.legend em{display:none;font-style:normal}.legend.tight em{display:inline}.legend.tight{gap:10px}.legend.tight s{display:none}#key #lgAdp{margin-left:-12px}.legend i.g{width:34px;height:14px;line-height:13px;border-radius:7px;padding:0 4px;font-style:normal;font-weight:700;color:var(--tag);background:linear-gradient(90deg in oklab,var(--under),var(--mid),var(--over));vertical-align:-2px}.legend i.g b{float:right}.legend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.legend s{text-decoration:none}.legend>span{flex:none}.legend em{display:none;font-style:normal}.legend.tight em{display:inline}.legend.tight{gap:10px}.legend.tight s{display:none}#key #lgAdp{margin-left:-12px}.legend b{font-weight:400}#lgAim{margin-left:auto}.legend i[hidden]{display:none}.legend i.g{background:linear-gradient(90deg in oklab,var(--under),var(--dim),var(--over))}.legend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:4px;vertical-align:-1px}
 #list{flex:1;overflow-y:auto;overscroll-behavior:contain;margin-inline:-16px;padding-inline:16px;-webkit-overflow-scrolling:touch}
 .pl{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line);margin-inline:-16px;padding:1px 10px 1px 16px;height:36px}
 .ht{margin-inline:-16px;padding-inline:16px}
@@ -78,7 +78,7 @@ section{padding-block:14px 28px}
  <div id="dLive" hidden>
   <div id="find"><input id="q" type="search" placeholder="Search" aria-label="Search player or team" autocomplete="off" autocorrect="off">
   <div class="pos" id="pos" role="group" aria-label="Position"></div></div>
-  <div class="legend" id="key"><span id="lgAdp" hidden></span><span><i style="background:var(--same)"></i><s>Same team</s><em>Team</em></span><span><i style="background:var(--wk)"></i>Week 17</span><span><i style="background:linear-gradient(90deg,#ffdd6b,#f55)"></i>Repeat<s> pair</s></span><span id="lgAim" hidden><i class="g">−<b>+</b></i>Target</span></div>
+  <div class="legend" id="key"><span id="lgAdp" hidden></span><span><i style="background:var(--same)"></i><s>Same team</s><em>Team</em></span><span><i style="background:var(--wk)"></i>Week 17</span><span><i style="background:linear-gradient(90deg,#ffdd6b,#f55)"></i>Repeat<s> pair</s></span><span id="lgAim" hidden><i class="g"></i><b></b></span></div>
   <div id="list"></div>
  </div></div></section>
 
@@ -103,7 +103,7 @@ section{padding-block:14px 28px}
 .pr.ht{width:calc(100% + 32px);padding-inline:16px}
 .blk{margin-top:26px}
 .bar u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
-.aim{flex:none;display:inline-block;width:18px;height:18px;border-radius:50%;font-size:15px;line-height:17px;font-weight:700;text-align:center;color:var(--tag);background:var(--mid)}.up{color:var(--wk);font-weight:600}
+.aim{font-weight:700;color:var(--dim)}.exp{flex:none;font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums}.up{color:var(--wk);font-weight:600}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;margin-top:6px}
 #exFind input,#exFind select,#adFind input,#nwFind input,#adFind select,#nwFind select{min-height:38px;padding:4px 10px}#exFind .pos,#adFind .pos,#nwFind .pos{margin-top:6px}#exFind .pos button,#adFind .pos button,#nwFind .pos button{min-height:36px}
 #nwFind,#adFind{position:sticky;top:0;z-index:2;background:var(--bg);padding-block:10px;border-bottom:1px solid var(--line)}
@@ -558,9 +558,10 @@ const filtOpts=()=>{if(ui.exT&&ui.exT!=='-'&&!docs['tours/'+ui.exT])ui.exT='';re
 const target=i=>docs['targets/'+i]?.t;
 /* on target means the closest whole number of teams */
 function aim(i,k,tot){const t=target(i);if(t==null||!tot)return null;const want=Math.round(t/100*tot),g=want-k;return{t,g,off:Math.abs(k/tot*100-t),s:g>0?'low':g<0?'high':'on'}}
-const aimDot=a=>{if(!a)return'';const x=a.s==='on'?0:Math.round(25+75*Math.min(1,a.off/10));
-  return`<span class="aim" role="img" aria-label="${a.s==='on'?'on':a.s==='low'?'below':'above'} target"${x?` style="background:color-mix(in oklab,var(--${a.s==='low'?'under':'over'}) ${x}%,var(--mid))"`:''}>${a.s==='on'?'=':a.s==='low'?'−':'+'}</span>`};
-const aimText=a=>aimDot(a)+(a.s==='on'?` On ${a.t}% target`:` ${a.s==='low'?'Below':'Above'} ${a.t}% target by ${Math.abs(a.g)} ${Math.abs(a.g)===1?'team':'teams'}`);
+const aimCol=a=>!a||a.s==='on'?'':` style="color:color-mix(in oklab,var(--${a.s==='low'?'under':'over'}) ${Math.round(25+75*Math.min(1,a.off/10))}%,var(--dim))"`;
+const aimText=a=>`<span class="aim"${aimCol(a)}>${a.s==='on'?`On ${a.t}% target`:`${a.s==='low'?'Below':'Above'} ${a.t}% target by ${Math.abs(a.g)} ${Math.abs(a.g)===1?'team':'teams'}`}</span>`;
+/* draft list: his exposure, and his target when he has one */
+const expo2=(k,tot,a)=>!tot||!k&&!a?'':`<span class="aim exp"${aimCol(a)} aria-label="${pc(k,tot)}% exposure${a?', '+(a.s==='on'?'on':a.s==='low'?'below':'above')+' '+a.t+'% target':''}">${pc(k,tot)}${a?'/'+a.t:''}%</span>`;
 const saveTeam=t=>{const{id,...d}=t;put('teams/'+id,d)};
 const cur=()=>teams().find(t=>t.id===ui.cur&&!t.done);
 /* on[playerId] = Set of team ids */
@@ -629,7 +630,7 @@ const bond=(p,x,o)=>{const c=mates(p,[x],o),t=esc(teamOf(x));return c.same.lengt
 const chip=p=>`<span class="st ${p.p}">${esc(p.p)}</span>`;
 function draft(){const t=cur(),s=cfg(),openD=teams().filter(x=>!x.done);$('dLive').hidden=!t;$('v-draft').classList.toggle('live',!!t);
   if(!t){const n=teams().filter(x=>x.done).length;
-    $('dHead').innerHTML=`<div class="empty"><h2>${ui.mode==='real'?'Start a draft':'Start a practice draft'}</h2><p class="dim">Tap in each player you take. Every other player shows how often he is already on teams with the ones you hold.</p>
+    $('dHead').innerHTML=`<div class="empty"><h2>${ui.mode==='real'?'Start a draft':'Start a practice draft'}</h2><p class="dim">Tap in each player you take. Every other player is colored by how often he is already on teams with the ones you hold.</p>
     <label class="row" for="slot0">Your draft slot <select id="slot0" style="width:auto"><option value="">Not known yet</option>${Array.from({length:12},(_,i)=>`<option value="${i+1}"${+slot0===i+1?' selected':''}>${i+1}</option>`).join('')}</select></label>
     <label class="row" for="tour0" style="max-width:100%">Tournament <select id="tour0" style="width:auto;max-width:230px">${tourOpts(addT?'':ui.tour,'<option value="">None</option>')}<option value="+"${addT?' selected':''}>Add new…</option></select></label>
     ${addT?'<input id="tourN" placeholder="Tournament name" aria-label="Tournament name" maxlength="60" style="max-width:320px">':''}
@@ -650,11 +651,11 @@ function draft(){const t=cur(),s=cfg(),openD=teams().filter(x=>!x.done);$('dLive
   // ADP change over the range picked on the ADP tab. Sample numbers stay out of real drafts
   const sp=H&&!(H.sample&&ui.mode==='real')?adpSpan():null,mv=sp&&sp.A&&sp.A!==sp.B;
   $('lgAdp').hidden=!mv;if(mv)$('lgAdp').innerHTML='▲ADP '+(sp.R==='c'?'custom':(x=>`<s>${span(x)}</s><em>${x%7?x+'d':x/7+'w'}</em>`)(s.days[sp.R]));
-  const aims=tot>0&&Object.keys(docs).some(k=>k.startsWith('targets/'));$('lgAim').hidden=!aims;$('key').classList.toggle('tight',!!aims);
+  const aims=tot>0&&Object.keys(docs).some(k=>k.startsWith('targets/'));$('lgAim').hidden=!(tot>0);$('lgAim').firstChild.hidden=!aims;$('lgAim').lastChild.textContent=aims?'Exp/target':'Exposure';$('key').classList.toggle('tight',tot>0);
   const shift=p=>{if(!mv)return'';const v=H.pl[p.id]?.v,a=v?.get(sp.A),b=v?.get(sp.B),d=a&&b?Math.round((a-b)*10)/10:0,n=Math.abs(d);
     return`<span class="mv ${d>0?'u':'d'}"${d?` aria-label="ADP ${d>0?'up':'down'} ${n}"`:''}>${d?(d>0?'▲':'▼')+(n<10?n.toFixed(1):Math.round(n)):''}</span>`};
   const row=p=>{const w=judge(on,p,t.picks,s)[0],x=w?w.h:0,c=mates(p,t.picks,o),rk=rank.get(p.id);
-    return `<div class="pl" style="${tint(x)}">${shift(p)}<span class="rk">${rk?Math.round(rk):''}</span><button class="who" data-act="info" data-id="${esc(p.id)}">${chip(p)}<b>${esc(p.n)}</b>${c.same.length?`<span class="tag" aria-label="${esc(p.t)}, same team as ${c.same.length} of your picks">${esc(p.t)}${c.same.length>1?' ×'+c.same.length:''}</span>`:`<span class="tm3">${esc(p.t)}</span>`}${c.opp.length?`<span class="tag w" aria-label="plays ${esc(c.v)} in Week 17, ${c.opp.length} of your picks">v ${esc(c.v)}${c.opp.length>1?' ×'+c.opp.length:''}</span>`:''}</button>${aimDot(aim(p.id,on[p.id]?.size||0,tot))}${w&&w.n>1?`<span class="pct">${pc(w.k,w.n)}%</span>`:''}<button class="go add1" data-act="pick" data-id="${esc(p.id)}" aria-label="Draft ${esc(p.n)}"${full?' disabled style="opacity:.35"':''}>Draft</button></div>`};
+    return `<div class="pl" style="${tint(x)}">${shift(p)}<span class="rk">${rk?Math.round(rk):''}</span><button class="who" data-act="info" data-id="${esc(p.id)}">${chip(p)}<b>${esc(p.n)}</b>${c.same.length?`<span class="tag" aria-label="${esc(p.t)}, same team as ${c.same.length} of your picks">${esc(p.t)}${c.same.length>1?' ×'+c.same.length:''}</span>`:`<span class="tm3">${esc(p.t)}</span>`}${c.opp.length?`<span class="tag w" aria-label="plays ${esc(c.v)} in Week 17, ${c.opp.length} of your picks">v ${esc(c.v)}${c.opp.length>1?' ×'+c.opp.length:''}</span>`:''}</button>${expo2(on[p.id]?.size||0,tot,aim(p.id,on[p.id]?.size||0,tot))}<button class="go add1" data-act="pick" data-id="${esc(p.id)}" aria-label="Draft ${esc(p.n)}"${full?' disabled style="opacity:.35"':''}>Draft</button></div>`};
   const L=$('list'),from=L.scrollTop;
   L.innerHTML=(scan?`<div class="row" style="margin-block:4px 8px"><h3 class="grow">On your screen: ${pool.length}</h3><button data-act="unscan">Full list</button></div>${(pool.length||scan.ros&&scan.lost.length)&&!full?`<button class="${scan.avail?'':'go'}" style="width:100%;margin-bottom:8px" data-act="addall">${scan.ros?'This is my roster, add '+(pool.length+scan.lost.length):'These are my picks, add '+pool.length}</button>`:''}${pool.some(p=>scan.unsure.has(p.id))?'<p class="small dim" style="margin-bottom:8px">Two players share a name here. Tap Draft on the right one.</p>':''}${scan.miss.length?`<p class="small dim" style="margin-bottom:8px">Not on your player list: ${esc(scan.miss.join(', '))}${scan.ros?' (will be added too)':''}</p>`:''}`:'')+
    pool.map((p,i)=>(i===at?mark:'')+row(p)).join('')+(at===pool.length&&at>0?mark:'')+
