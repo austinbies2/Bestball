@@ -1,0 +1,23 @@
+name: Daily ADP
+# DraftKings best ball ADP from The Fantasy Fellowship: https://thefantasyfellowship.com/draftkings-adp/
+on:
+  schedule:
+    - cron: "23 17 * * *" # once a day, 11:23am Central (12:23pm in summer)
+  workflow_dispatch: # adds a "Run workflow" button
+permissions:
+  contents: write
+concurrency:
+  group: daily-adp
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/adp.py
+      - name: Save
+        run: |
+          for f in adp.csv scripts/adp-last-season.csv; do if [ -f "$f" ]; then git add "$f"; fi; done
+          if git diff --cached --quiet; then echo "Nothing new"; exit 0; fi
+          git -c user.name="adp bot" -c user.email="actions@users.noreply.github.com" commit -qm "Update ADP"
+          git -c user.name="adp bot" -c user.email="actions@users.noreply.github.com" pull --quiet --rebase && git push --quiet

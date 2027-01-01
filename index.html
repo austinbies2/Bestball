@@ -107,7 +107,7 @@ section{padding-block:14px 28px}
 #exFind input,#exFind select,#adFind input,#nwFind input,#adFind select,#nwFind select{min-height:38px;padding:4px 10px}#exFind .pos,#adFind .pos,#nwFind .pos{margin-top:6px}#exFind .pos button,#adFind .pos button,#nwFind .pos button{min-height:36px}
 #nwFind,#adFind{position:sticky;top:0;z-index:2;background:var(--bg);padding-block:10px;border-bottom:1px solid var(--line)}
 #adList .pr{padding:5px 0;line-height:1.3}#adList .pct{font-size:20px;white-space:nowrap}
-.nw{border-bottom:1px solid var(--line);padding-block:10px}.nw p{margin-top:3px;line-height:1.4}.nw a{color:inherit;display:inline-block;padding-block:6px}.nw .tmb{min-height:32px}
+.nw{border-bottom:1px solid var(--line);padding-block:10px}.nw p{margin-top:3px;line-height:1.4}#v-adp a{color:inherit}.nw a{color:inherit;display:inline-block;padding-block:6px}.nw .tmb{min-height:32px}
 .spark{display:block;width:100%;height:70px;margin-top:8px;color:var(--ink)}
 #exList .pr{padding:6px 0;line-height:1.3}#exList .bar{height:6px;margin-top:4px}
 #exFind{position:sticky;top:0;z-index:2;background:var(--bg);padding-block:10px;border-bottom:1px solid var(--line)}
@@ -530,7 +530,9 @@ async function fetchAdp(){if(!/^http/.test(location.protocol)||Date.now()-gotAt<
   for(const u of places('HEAD','adp.csv'))
     try{const q=await fetch(u,{cache:'no-cache'});if(!q.ok)continue;const x=readAdp(await q.text());if(x){remote=x;loadAdp();if(!document.activeElement?.matches('input,select,textarea'))render();return}}catch{}}
 /* the saved ADP closest to d days before the newest one, if there is one near enough */
-function snapBack(d){const B=H.times.at(-1),T=B-d*DAY,c=H.times.slice(0,-1).sort((a,b)=>Math.abs(a-T)-Math.abs(b-T))[0];return c&&Math.abs(c-T)<=Math.max(.6,d*.25)*DAY?c:null}
+function snapBack(d){const B=H.times.at(-1),T=B-d*DAY,c=H.times.slice(0,-1).sort((a,b)=>Math.abs(a-T)-Math.abs(b-T))[0];if(c&&Math.abs(c-T)<=Math.max(.6,d*.25)*DAY)return c;
+  const e=H.times.filter(t=>t<=T).at(-1);return e&&T-e<=7*DAY?e:null} // no update that day: the last one before it still stood
+const onPages=places('','').length>1,adpFrom='<a href="https://thefantasyfellowship.com/draftkings-adp/" target="_blank" rel="noopener">The Fantasy Fellowship</a>';
 const fmtDay=t=>new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric'});
 
 let players=[],byId={},alias={};
@@ -705,7 +707,7 @@ function adpMoves(A,B){return Object.values(H.pl).filter(p=>p.v.has(B)).map(p=>{
 const move=d=>d==null?'New':d>0?`<span class="up">▲ ${d.toFixed(1)}</span>`:d<0?`<span class="red">▼ ${(-d).toFixed(1)}</span>`:'<span class="dim">0</span>';
 const span=d=>d===7?'1 week':d%7===0&&d>7?d/7+' weeks':d+(d===1?' day':' days');
 function adp(){const days=cfg().days,T=H?.times||[];$('adFind').hidden=T.length<1;
-  if(!H){$('adSub').textContent='';$('adList').innerHTML=`<div class="empty"><p class="dim">No ADP history yet. Once a daily adp.csv is in your repository, it loads here by itself. You can also load a file in Setup.</p><button data-act="adsample">Load sample ADP to try it</button></div>`;return}
+  if(!H){$('adSub').textContent='';$('adList').innerHTML=`<div class="empty"><p class="dim">No ADP history yet. ${onPages?`DraftKings ADP comes from ${adpFrom}, checked once a day. It starts here when they post numbers for the new season.`:'Once a daily adp.csv is in your repository, it loads here by itself.'} You can also load a file in Setup.</p><button data-act="adsample">Load sample ADP to try it</button></div>`;return}
   let R=ui.adR??0;if(R!=='c'&&!(R<days.length))R=0;const S=ui.adS||'big';$('adS').value=S;
   $('adR').innerHTML=[...days.map((d,i)=>[i,span(d)]),['c','Custom']].map(([v,l])=>`<button data-act="adr" data-v="${v}" aria-pressed="${v===R}" style="padding-inline:2px">${l}</button>`).join('');
   $('adPos').innerHTML=['All',...POS].map(p=>`<button data-act="adpos" data-v="${p}" aria-pressed="${p===adPos}">${p}</button>`).join('');
@@ -714,7 +716,7 @@ function adp(){const days=cfg().days,T=H?.times||[];$('adFind').hidden=T.length<
     const o=x=>T.slice().reverse().map(t=>`<option value="${t}"${t===x?' selected':''}>${fmtDay(t)}</option>`).join('');setHtml($('adA'),o(A));setHtml($('adB'),o(B));$('adA').value=A;$('adB').value=B}
   else A=snapBack(days[R]);
   const old=Math.floor((Date.now()-T.at(-1))/DAY),q=slug($('adQ').value.trim()).replace(/-/g,' ');
-  $('adSub').innerHTML=(H.sample?'<b>Sample data, not real ADP.</b> ':'')+(A&&A!==B?`${fmtDay(A)} to ${fmtDay(B)}. ▲ means he is going earlier.`:'')+(!H.sample&&old>1?` Last updated ${old} days ago.`:'');
+  $('adSub').innerHTML=(H.sample?'<b>Sample data, not real ADP.</b> ':'')+(A&&A!==B?`${fmtDay(A)} to ${fmtDay(B)}. ▲ means he is going earlier.`:'')+(!H.sample&&old>1?` Last updated ${old} days ago.`:'')+(remote?` DraftKings ADP from ${adpFrom}.`:'');
   if(!A||A===B){$('adList').innerHTML=`<div class="empty"><p class="dim">${R==='c'?'Choose two different dates.':`Not enough history for ${span(days[R])} yet. ADP starts ${fmtDay(T[0])}${T.length>1?' and runs to '+fmtDay(B):''}.`}</p></div>`;if(S!=='adp'||R==='c')return}
   const l=adpMoves(A,B).filter(o=>(adPos==='All'||o.p.p===adPos)&&has(o.p,q)&&(S==='up'?o.d>0:S==='down'?o.d<0:S==='big'&&!q?o.d:true))
    .sort((a,b)=>S==='adp'?a.b-b.b:S==='up'?b.d-a.d:S==='down'?a.d-b.d:Math.abs(b.d||0)-Math.abs(a.d||0)||a.b-b.b);
