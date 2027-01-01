@@ -96,7 +96,7 @@ section{padding-block:14px 28px}
 
 <style>
 .pr{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 0;font-weight:400;background:none}
-.pr .row{flex-wrap:nowrap;justify-content:space-between}
+.pr .row{flex-wrap:nowrap;justify-content:space-between}.pn{min-width:0;line-height:1.5}.pn .tag{display:inline-block;white-space:nowrap}.pn+.small{flex:none}
 .bar{position:relative;height:10px;background:var(--slot);margin-top:6px;border-radius:2px}
 .bar i{display:block;height:100%;background:var(--fill);border-radius:2px}
 .pr.ht{width:calc(100% + 32px);padding-inline:16px}
@@ -620,6 +620,8 @@ function readGames(t){const o={},g=[];for(const m of String(t).toUpperCase().mat
 const wk17=()=>readGames(docs['meta/games']?docs['meta/games'].text:WK17);
 const mates=(p,picks,o)=>{const a=tm(p.t||''),v=o[a];return{same:NFL.has(a)?picks.filter(x=>x.id!==p.id&&tm(teamOf(x))===a):[],opp:v?picks.filter(x=>x.id!==p.id&&tm(teamOf(x))===v):[],v}};
 const teamOf=x=>byId[x.id]?.t||x.t||'';
+/* x's team, tagged when he shares p's team or plays it in Week 17 */
+const bond=(p,x,o)=>{const c=mates(p,[x],o),t=esc(teamOf(x));return c.same.length?`<span class="tag" aria-label="${t}, same team">${t}</span>`:c.opp.length?`<span class="tag w" aria-label="${t}, Week 17 opponent">v ${t}</span>`:`<span class="tm3">${t}</span>`};
 
 /* ---------- views ---------- */
 const chip=p=>`<span class="st ${p.p}">${esc(p.p)}</span>`;
@@ -746,16 +748,17 @@ function setup(){setHtml($('tList'),tours().map(t=>{const n=Object.keys(docs).fi
 
 function info(id){const p=byId[id];if(!p)return;const vt=ui.tab==='teams'&&view?teams().find(x=>x.id===view):null,t=vt||(ui.tab==='draft'||ui.tab==='roster'?cur():null),held=t?.picks.some(x=>x.id===id),f=ui.tab==='pairs'&&ui.exT?inT:null,on=index(t?.id,f),s=cfg(),n=on[id]?.size||0,tot=teams().filter(x=>x.id!==t?.id&&(!f||f(x))).length;
   sheetAim=i=>{const a=aim(i,n,tot);return a?aimText(a):''};
-  const pals=Object.keys(on).filter(i=>i!==id).map(i=>({p:byId[i],k:both(on[id],on[i])})).filter(o=>o.k).sort((a,b)=>b.k-a.k||a.p.n.localeCompare(b.p.n));
-  const co=t?mates(p,t.picks,wk17().o):null;
+  const wo=wk17().o,rk=x=>{const m=mates(p,[x],wo);return m.same.length?0:m.opp.length?1:2};
+  const pals=Object.keys(on).filter(i=>i!==id).map(i=>({p:byId[i],k:both(on[id],on[i])})).filter(o=>o.k).sort((a,b)=>b.k-a.k||rk(a.p)-rk(b.p)||a.p.n.localeCompare(b.p.n));
+  const co=t?mates(p,t.picks,wo):null,key=l=>{const m=mates(p,l,wo);return m.same.length||m.opp.length?`<div class="legend" style="margin-top:6px">${m.same.length?'<span><i style="background:var(--same)"></i>Same team</span>':''}${m.opp.length?'<span><i style="background:var(--wk)"></i>Week 17 opponent</span>':''}</div>`:''};
   const vs=t&&(!held||vt)?judge(on,p,t.picks.filter(x=>x.id!==id),s):[];
   $('sheet').innerHTML=`<div class="row"><div class="grow"><h2>${esc(p.n)}</h2><p class="dim" style="margin-top:4px">${chip(p)} ${esc(p.t)}, on ${n} of ${tot} teams${f?ui.exT==='-'?' with no tournament':' in '+esc(tourName(ui.exT)):''}</p></div><button data-act="close">Close</button></div>
   ${held&&!vt?`<button class="bad" style="margin-top:12px" data-act="unpick" data-id="${esc(id)}">Remove from this team</button>`:t&&!vt&&t.picks.length<s.size?`<button class="go" style="margin-top:12px;width:100%" data-act="pick" data-id="${esc(id)}">Draft ${esc(last(p.n))}</button>`:''}
   <div class="row" style="margin-top:14px"><label for="tgt" style="font-weight:600">Target exposure</label><input id="tgt" data-id="${esc(id)}" type="text" inputmode="decimal" value="${target(id)??''}" placeholder="None" style="width:84px">% <button data-act="tsave" data-id="${esc(id)}">Save</button></div><p class="small" id="aimT" style="margin-top:4px">${sheetAim(id)}</p>
-  ${vs.length?`<div class="blk"><h3>${vt?'With the rest of this team':'With the players you hold'}</h3>${vs.map(r=>`<div class="pr ht" style="${tint(r.h)}"><span class="row"><span>${esc(r.x.n)}</span><span class="small ${tone(r.h)}">${r.k} of his ${r.n} teams, ${pc(r.k,r.n)}%</span></span></div>`).join('')}</div>`:''}
+  ${vs.length?`<div class="blk"><h3>${vt?'With the rest of this team':'With the players you hold'}</h3>${vs.map(r=>`<div class="pr ht" style="${tint(r.h)}"><span class="row"><span class="pn">${esc(r.x.n)} ${bond(p,r.x,wo)}</span><span class="small ${tone(r.h)}">${r.k} of his ${r.n} teams, ${pc(r.k,r.n)}%</span></span></div>`).join('')}</div>`:''}
   ${co&&(co.same.length||co.opp.length)?`<div class="blk"><h3>Correlation with this team</h3>${co.same.length?`<p style="margin-top:8px"><span class="tag">Same team</span> ${esc(co.same.map(x=>x.n).join(', '))}</p>`:''}${co.opp.length?`<p style="margin-top:8px"><span class="tag w">Week 17 v ${esc(co.v)}</span> ${esc(co.opp.map(x=>x.n).join(', '))}</p>`:''}</div>`:''}
   ${newsCard(id)}${adpCard(id)}
-  <div class="blk"><h3>Pairings</h3>${pals.length?pals.map(o=>{const h=heat(o.k,n,s);return`<button class="pr ht" data-act="info" data-id="${esc(o.p.id)}" style="${tint(h)}"><span class="row"><span>${chip(o.p)} ${esc(o.p.n)}</span><span class="small ${tone(h)}">${o.k} of ${n}, ${pc(o.k,n)}%</span></span></button>`}).join(''):'<p class="dim" style="margin-top:6px">He is not on any other team yet.</p>'}</div>`;
+  <div class="blk"><h3>Pairings</h3>${key(pals.map(o=>o.p))}${pals.length?pals.map(o=>{const h=heat(o.k,n,s);return`<button class="pr ht" data-act="info" data-id="${esc(o.p.id)}" style="${tint(h)}"><span class="row"><span class="pn">${chip(o.p)} ${esc(o.p.n)} ${bond(p,o.p,wo)}</span><span class="small ${tone(h)}">${o.k} of ${n}, ${pc(o.k,n)}%</span></span></button>`}).join(''):'<p class="dim" style="margin-top:6px">He is not on any other team yet.</p>'}</div>`;
   if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0}
 
 function render(){document.querySelectorAll('[data-act=mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===ui.mode));
