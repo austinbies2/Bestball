@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Best ball pair tracker</title>
-<meta name="claude:search" content="A phone-friendly companion for best ball fantasy football drafts. Log your own picks and see how often each available player already shares a team with the players you hold. A roster tab lays out the current team slot by slot. The list centers on your next turn and colors players who share an NFL team or a Week 17 game with your picks. Also has a searchable player exposure list with each player's pairings, saved teams, practice drafts and backup. Other names: exposure tracker, draft companion, portfolio combo tool.">
+<meta name="claude:search" content="A phone-friendly companion for best ball fantasy football drafts. Log your picks and see how often each available player already shares a team with the players you hold, plus NFL team and Week 17 correlation. Also has a roster view, player exposures by tournament with target exposures, saved teams, an ADP tab with daily and weekly risers and fallers, player news, practice drafts and backup. Other names: exposure tracker, draft companion, ADP tracker.">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Best ball">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* A draft-room board: white card, peel-off position stickers, football-leather header */
-:root{color-scheme:light dark;--bg:#fff;--ink:#231411;--dim:#6d5a54;--line:#e3d9d4;--slot:#f4eeea;--top:#6a2a1b;--red:#c4161f;--redbg:#fde4e2;--same:#6b2fa8;--wk:#00706b;--tag:#fff;--btn:#231411;--btnink:#fff;--fill:#a9674f}
-@media(prefers-color-scheme:dark){:root{--bg:#1d1412;--ink:#f7ece6;--dim:#bda69d;--line:#43302b;--slot:#2b1e1b;--top:#4d1d12;--red:#ff8278;--redbg:#4e1a18;--same:#c79bf5;--wk:#5fd6cc;--tag:#1d1412;--btn:#f7ece6;--btnink:#1d1412;--fill:#c58770}}
+:root{color-scheme:light dark;--bg:#fff;--ink:#231411;--dim:#6d5a54;--line:#e3d9d4;--slot:#f4eeea;--top:#6a2a1b;--red:#c4161f;--redbg:#fde4e2;--same:#6b2fa8;--wk:#00706b;--tag:#fff;--low:#1b5fa8;--btn:#231411;--btnink:#fff;--fill:#a9674f}
+@media(prefers-color-scheme:dark){:root{--bg:#1d1412;--ink:#f7ece6;--dim:#bda69d;--line:#43302b;--slot:#2b1e1b;--top:#4d1d12;--red:#ff8278;--redbg:#4e1a18;--same:#c79bf5;--wk:#5fd6cc;--tag:#1d1412;--low:#8fc1f5;--btn:#f7ece6;--btnink:#1d1412;--fill:#c58770}}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -32,8 +32,8 @@ input,select,textarea{font-size:16px;min-height:44px;width:100%;border:1px solid
 
 <style>
 header{background:var(--top);color:#fff}
-header .wrap{display:flex;align-items:center;gap:12px;padding-block:5px}header .seg button{min-height:34px;padding:2px 12px}
-header h1{font-size:22px;font-weight:700;line-height:1;flex:1}
+header .wrap{display:flex;align-items:center;gap:8px;padding-block:5px}header .seg button{min-height:34px;padding:2px 12px}
+header h1{font-size:22px;font-weight:700;line-height:1;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#setB{min-height:36px;padding:2px 10px;font-size:15px;background:none;color:#fff;border-color:#ffffff80}#setB[aria-current]{background:#fff;color:#4d1d12}
 .seg{display:flex;border:1px solid #ffffff80;border-radius:6px;overflow:hidden}
 .seg button{border:0;border-radius:0;background:none;color:#fff;padding:4px 12px;font-size:15px}
 .seg button[aria-pressed=true]{background:#fff;color:#4d1d12}
@@ -42,7 +42,7 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
 section{padding-block:14px 28px}
 </style>
 <header><div class="wrap"><h1>Best ball pairs</h1>
-<div class="seg" role="group" aria-label="Which teams to use"><button data-act="mode" data-v="practice">Practice</button><button data-act="mode" data-v="real">Real</button></div></div></header>
+<div class="seg" role="group" aria-label="Which teams to use"><button data-act="mode" data-v="practice">Practice</button><button data-act="mode" data-v="real">Real</button></div><button id="setB" data-act="tab" data-v="setup">Setup</button></div></header>
 <div id="note" hidden><div class="wrap" id="noteT" role="status"></div></div>
 
 <main id="main">
@@ -101,17 +101,40 @@ section{padding-block:14px 28px}
 .bar i{display:block;height:100%;background:var(--fill);border-radius:2px}
 .pr.ht{width:calc(100% + 32px);padding-inline:16px}
 .blk{margin-top:26px}
+.bar u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+.low{color:var(--low);font-weight:600}.up{color:var(--wk);font-weight:600}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;margin-top:6px}
+#exFind input,#exFind select,#adFind input,#nwFind input,#adFind select,#nwFind select{min-height:38px;padding:4px 10px}#exFind .pos,#adFind .pos,#nwFind .pos{margin-top:6px}#exFind .pos button,#adFind .pos button,#nwFind .pos button{min-height:36px}
+#nwFind,#adFind{position:sticky;top:0;z-index:2;background:var(--bg);padding-block:10px;border-bottom:1px solid var(--line)}
+#adList .pr{padding:5px 0;line-height:1.3}#adList .pct{font-size:20px;white-space:nowrap}
+.nw{border-bottom:1px solid var(--line);padding-block:10px}.nw p{margin-top:3px;line-height:1.4}.nw a{color:inherit;display:inline-block;padding-block:6px}.nw .tmb{min-height:32px}
+.spark{display:block;width:100%;height:70px;margin-top:8px;color:var(--ink)}
 #exList .pr{padding:6px 0;line-height:1.3}#exList .bar{height:6px;margin-top:4px}
 #exFind{position:sticky;top:0;z-index:2;background:var(--bg);padding-block:10px;border-bottom:1px solid var(--line)}
 </style>
 <section id="v-pairs" hidden><div class="wrap">
  <h2>Exposures</h2><p class="dim" style="margin-top:4px" id="exSub"></p>
- <div id="exFind"><input id="exQ" type="search" placeholder="Search player or team" aria-label="Search player or team" autocomplete="off" autocorrect="off"><div class="pos" id="exPos" role="group" aria-label="Position"></div></div>
+ <div id="exFind"><input id="exQ" type="search" placeholder="Search player or team" aria-label="Search player or team" autocomplete="off" autocorrect="off">
+ <div class="two"><select id="exT" aria-label="Tournament"></select><select id="exG" aria-label="Target"><option value="">Any target</option><option value="set">Has a target</option><option value="low">Below target</option><option value="on">On target</option><option value="high">Above target</option></select></div><div class="pos" id="exPos" role="group" aria-label="Position"></div></div>
  <div id="exList"></div></div></section>
 
 <style>
 .tm{border-bottom:1px solid var(--line);padding-block:12px}.tmb{display:block;width:100%;text-align:left;border:0;background:none;padding:0;font-weight:400}.mini{display:flex;flex-wrap:wrap;gap:4px;margin-block:8px}
 </style>
+<section id="v-news" hidden><div class="wrap">
+ <h2>Player news</h2><p class="dim" style="margin-top:4px" id="nwSub"></p>
+ <div id="nwFind"><div class="two" style="margin-top:0"><input id="nwQ" type="search" placeholder="Search" aria-label="Search player or team" autocomplete="off" autocorrect="off"><select id="nwS" aria-label="Whose news"><option value="">My player list</option><option value="mine">On my teams</option><option value="aim">Has a target</option><option value="all">Everyone</option></select></div>
+  <div class="pos" id="nwPos" role="group" aria-label="Position"></div></div>
+ <div id="nwList"></div></div></section>
+
+<section id="v-adp" hidden><div class="wrap">
+ <h2>ADP changes</h2><p class="dim" style="margin-top:4px" id="adSub"></p>
+ <div id="adFind"><div class="pos" id="adR" role="group" aria-label="Time range" style="margin-top:0"></div>
+  <div class="two" id="adC" hidden><select id="adA" aria-label="From date"></select><select id="adB" aria-label="To date"></select></div>
+  <div class="two"><input id="adQ" type="search" placeholder="Search" aria-label="Search player or team" autocomplete="off" autocorrect="off"><select id="adS" aria-label="Show"><option value="big">Biggest moves</option><option value="up">Risers</option><option value="down">Fallers</option><option value="adp">By ADP</option></select></div>
+  <div class="pos" id="adPos" role="group" aria-label="Position"></div></div>
+ <div id="adList"></div></div></section>
+
 <section id="v-teams" hidden><div class="wrap" id="teams"></div></section>
 
 <style>
@@ -130,7 +153,14 @@ section{padding-block:14px 28px}
   <label for="plFile">Load a CSV with name, position and team columns, best player first</label><input id="plFile" type="file" accept=".csv,.txt,text/csv,text/plain">
   <label for="plText">Or paste it</label><textarea id="plText" rows="3" placeholder="Name, Position, Team"></textarea>
   <div class="row"><button class="go" data-act="paste">Use pasted list</button><button data-act="resetlist">Go back to starter list</button></div>
-  <p class="small dim">Changing the list never changes teams you have saved.</p></div>
+  <p class="small dim">Changing the list never changes teams you have saved. When real ADP history is loaded, its newest ADP sets the order.</p></div>
+ <div class="blk"><h3>Tournaments</h3><p class="dim">Pick one when you start a draft, then filter exposures and teams by it.</p>
+  <div id="tList" style="display:grid;gap:8px"></div>
+  <div class="row"><input id="tNew" class="grow" placeholder="New tournament name" aria-label="New tournament name" maxlength="60"><button class="go" data-act="tadd">Add</button></div></div>
+ <div class="blk"><h3>ADP history</h3><p class="dim" id="adInfo"></p>
+  <label class="f" for="sDays" style="grid-template-columns:minmax(0,1fr) 130px"><span>Time ranges on the ADP tab, in days</span><input id="sDays" inputmode="text" placeholder="1, 3, 7"></label>
+  <label for="adFile">Load ADP by hand from a CSV. A file without dates counts as today.</label><input id="adFile" type="file" accept=".csv,.txt,text/csv,text/plain">
+  <div class="row"><button data-act="adsample">Load sample ADP</button><button class="bad" data-act="adclear">Clear loaded ADP</button></div></div>
  <div class="blk"><h3>Week 17 games</h3><p class="dim" id="gInfo"></p>
   <label for="gText">Paste a schedule, with each game like GB@CHI</label><textarea id="gText" rows="3"></textarea>
   <div class="row"><button class="go" data-act="games">Save games</button><button data-act="nogames">Turn off Week 17 colors</button></div></div>
@@ -147,7 +177,7 @@ section{padding-block:14px 28px}
 
 <style>
 nav{border-top:1px solid var(--line);background:var(--bg);padding-bottom:env(safe-area-inset-bottom,0px)}
-nav .wrap{display:flex;padding:0}nav button{flex:1 1 auto;border:0;border-radius:0;background:none;font-size:18px;min-height:50px;padding-inline:2px;color:var(--dim);border-top:3px solid transparent}
+nav .wrap{display:flex;padding:0}nav button{flex:1 1 auto;border:0;border-radius:0;background:none;font-size:17px;min-height:50px;padding-inline:1px;color:var(--dim);border-top:3px solid transparent}
 nav button[aria-current=page]{color:var(--ink);border-top-color:var(--ink)}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(68px + env(safe-area-inset-bottom,0px));background:var(--btn);color:var(--btnink);border-radius:8px;padding:6px 8px 6px 16px;display:flex;gap:10px;align-items:center;width:max-content;max-width:calc(100% - 24px);z-index:5}
 #toast button{background:none;color:inherit;border-color:currentColor}
@@ -444,10 +474,11 @@ clearInterval(tick);navigator.storage?.persist?.().catch(()=>{});
 
 /* ---------- data ---------- */
 const ui=Object.assign({mode:'practice',tab:'draft',cur:null},LS.get('ui',{}));
+let slot0='',addT=false,adPos='All';
 let filt='All',more=0,jump='now',open=null,expo='All';
 const saveUi=()=>LS.set('ui',ui);
 const num=(v,d,a,b)=>{v=Math.round(+v);return v>=a&&v<=b?v:d};
-const cfg=()=>{const s=docs['meta/settings']||{};return{red:num(s.red,60,20,100),min:num(s.min,8,2,50),size:num(s.size,20,5,30)}};
+const cfg=()=>{const s=docs['meta/settings']||{};return{red:num(s.red,60,20,100),min:num(s.min,8,2,50),size:num(s.size,20,5,30),days:Array.isArray(s.days)&&s.days.length?s.days:[1,3,7]}};
 function csvRows(t){const rows=[];let r=[],f='',q=false;t=t.replace(/^\ufeff/,'');
   const d=/\t/.test(t.split('\n')[0])?'\t':/\|/.test(t.split('\n')[0])?'|':',';
   for(let i=0;i<t.length;i++){const c=t[i];
@@ -467,17 +498,69 @@ function parseList(t){const rows=csvRows(t);if(!rows.length)return[];
   if(a.some(p=>p.adp))a.sort((x,y)=>(x.adp??999)-(y.adp??999));
   return a}
 const starter=parseList($('starter').textContent.trim());
+/* ---------- ADP history: one row per player per day, or one column per day ---------- */
+const DAY=864e5;
+function when(x){x=String(x||'').trim();let m;
+  if(m=/^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(x))return new Date(+m[1],m[2]-1,+m[3]).getTime(); // a plain date is a local day
+  if(m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(x))return new Date(+m[3],m[1]-1,+m[2]).getTime();
+  return /^\d{4}-\d\d?-\d\d?[T ]/.test(x)?Date.parse(x.replace(' ','T')):NaN}
+const base={};for(const p of starter)base[p.id]=p;
+function readAdp(text,now){const rows=csvRows(text);if(rows.length<2)return null;
+  const hd=rows[0].map(x=>x.toLowerCase().replace(/_/g,' ')),at=(...n)=>hd.findIndex(x=>n.includes(x));
+  const N=at('name','player','player name','full name','playername'),P=at('position','pos'),T=at('team','teamabbrev','team abbrev','nfl team','tm'),A=at('adp','avg pick','average draft position'),D=at('date','timestamp','datetime','day','snapshot','pulled at','captured at');
+  const cols=rows[0].map((x,i)=>[when(x),i]).filter(c=>c[0]);
+  if(N<0||!(cols.length||A>=0&&(D>=0||now)))return null;
+  const pl={},times=new Set;
+  for(const r of rows.slice(1)){const n=(r[N]||'').trim(),s=slug(n);if(!s)continue;
+    const p=((r[P]||'').toUpperCase().match(/QB|RB|WR|TE/)||[])[0]||(P<0?base[s]?.p:'');if(!p)continue;
+    const id=base[s]&&base[s].p!==p&&base[s+'-'+p.toLowerCase()]?s+'-'+p.toLowerCase():s;
+    const o=pl[id]??={id,n:n.slice(0,60),p,t:'',v:new Map};if(r[T])o.t=r[T].toUpperCase().slice(0,4);
+    const set=(t,x)=>{x=parseFloat(x);if(t&&x>0){o.v.set(t,x);times.add(t)}};
+    if(cols.length)for(const[t,i]of cols)set(t,r[i]);else set(D>=0?when(r[D]):now,r[A])}
+  for(const k in pl)if(!pl[k].v.size)delete pl[k];
+  return times.size&&Object.keys(pl).length>=10?{times:[...times].sort((a,b)=>a-b),pl}:null}
+const stampOf=t=>{const d=new Date(t);return d.getHours()||d.getMinutes()||d.getSeconds()?d.toISOString():d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,0)+'-'+String(d.getDate()).padStart(2,0)};
+const adpText=H=>{const ts=H.times.slice(-60);return['name','position','team',...ts.map(stampOf)].join('|')+'\n'+Object.values(H.pl).map(p=>[p.n.replace(/\|/g,''),p.p,p.t,...ts.map(t=>p.v.get(t)??'')].join('|')).join('\n')};
+let remote=null,H=null;
+function loadAdp(){const d=docs['meta/adp'];H=remote||(d&&d.text?readAdp(d.text):null);if(H&&!remote)H.sample=!!d.sample;loadPlayers()}
+/* adp.csv beside the page. On GitHub Pages it is read straight from the repository, so a script's commit shows without waiting for a site build */
+let gotAt=0;
+const places=(branch,f)=>{const g=/^([\w-]+)\.github\.io$/.exec(location.hostname),repo=location.pathname.split('/')[1];return[...(g&&repo?[`https://raw.githubusercontent.com/${g[1]}/${repo}/${branch}/${f}`]:[]),f]};
+async function fetchAdp(){if(!/^http/.test(location.protocol)||Date.now()-gotAt<36e5)return;gotAt=Date.now();
+  for(const u of places('HEAD','adp.csv'))
+    try{const q=await fetch(u,{cache:'no-cache'});if(!q.ok)continue;const x=readAdp(await q.text());if(x){remote=x;loadAdp();if(!document.activeElement?.matches('input,select,textarea'))render();return}}catch{}}
+/* the saved ADP closest to d days before the newest one, if there is one near enough */
+function snapBack(d){const B=H.times.at(-1),T=B-d*DAY,c=H.times.slice(0,-1).sort((a,b)=>Math.abs(a-T)-Math.abs(b-T))[0];return c&&Math.abs(c-T)<=Math.max(.6,d*.25)*DAY?c:null}
+const fmtDay=t=>new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric'});
+
 let players=[],byId={},alias={};
 function loadPlayers(){const l=docs['meta/players'];const got=l&&l.text?parseList(l.text):[];players=(got.length?got:starter).slice();
+  if(H&&!H.sample){const B=H.times.at(-1),seen=new Set,w=p=>H.pl[p.id]?.v.get(B); // newest ADP sets the order
+    players=players.map(({adp,...p})=>{seen.add(p.id);const a=w(p);return a?{...p,t:H.pl[p.id].t||p.t,adp:a}:p});
+    for(const k in H.pl)if(!seen.has(k)&&w(H.pl[k])){const{id,n,p,t}=H.pl[k];players.push({id,n,p,t,adp:w(H.pl[k])})}
+    players.sort((a,b)=>(a.adp??1e4)-(b.adp??1e4))}
   alias={};const has=new Set(players.map(p=>p.id)),ini=p=>p.n[0].toLowerCase()+slug('x '+last(p.n));
   for(const k in docs)if(k.startsWith('players/')){const p=docs[k];if(p&&p.id&&p.n&&POS.includes(p.p)&&!has.has(p.id)){const f=p.short?players.filter(x=>!x.short&&x.p===p.p&&ini(x)===ini(p)):[];if(f.length===1)alias[p.id]=f[0].id;else players.push(p)}}
   byId={};for(const k in docs)if(k.startsWith('teams/'))for(const p of docs[k].picks||[])byId[p.id]=p;for(const p of players)byId[p.id]=p}
-loadPlayers();
+loadAdp();
 const teams=()=>Object.keys(docs).filter(k=>k.startsWith('teams/')).map(k=>({...docs[k],id:k.slice(6),picks:(docs[k].picks||[]).map(p=>alias[p.id]&&byId[alias[p.id]]?(({id,n,p:x,t})=>({id,n,p:x,t}))(byId[alias[p.id]]):p)})).filter(t=>(t.practice?'practice':'real')===ui.mode).sort((a,b)=>(b.at||0)-(a.at||0));
+const tours=()=>Object.keys(docs).filter(k=>k.startsWith('tours/')).map(k=>({id:k.slice(6),name:String(docs[k].name||k.slice(6))})).sort((a,b)=>a.name.localeCompare(b.name));
+const tourName=i=>i?docs['tours/'+i]?.name||i:'';
+function addTour(name){name=name.trim().slice(0,60);if(!name)return null;const had=tours().find(t=>t.name.toLowerCase()===name.toLowerCase());if(had)return had.id;
+  let id=slug(name)||nid();if(docs['tours/'+id])id+='-'+nid().slice(-4);put('tours/'+id,{name,at:Date.now()});return id}
+const tourOpts=(sel,first)=>first+tours().map(t=>`<option value="${esc(t.id)}"${t.id===sel?' selected':''}>${esc(t.name)}</option>`).join('');
+/* the tournament filter shared by Exposures and Teams: '' all, '-' none */
+const inT=t=>!ui.exT||(ui.exT==='-'?!t.tour:t.tour===ui.exT);
+const filtOpts=()=>{if(ui.exT&&ui.exT!=='-'&&!docs['tours/'+ui.exT])ui.exT='';return tourOpts(ui.exT,`<option value="">All tournaments</option><option value="-"${ui.exT==='-'?' selected':''}>No tournament</option>`)};
+const target=i=>docs['targets/'+i]?.t;
+/* on target means the closest whole number of teams */
+function aim(i,k,tot){const t=target(i);if(t==null||!tot)return null;const want=Math.round(t/100*tot),g=want-k;return{t,g,s:g>0?'low':g<0?'high':'on'}}
+const aimText=a=>a.s==='on'?`<span>● On ${a.t}% target</span>`:a.s==='low'?`<span class="low">▼ Below ${a.t}% target by ${a.g} ${a.g===1?'team':'teams'}</span>`:`<span class="red">▲ Above ${a.t}% target by ${-a.g} ${a.g===-1?'team':'teams'}</span>`;
+const aimDot=a=>a?a.s==='low'?'<span class="low small" aria-label="below target">▼</span>':a.s==='high'?'<span class="red small" aria-label="above target">▲</span>':'<span class="small" aria-label="on target">●</span>':'';
 const saveTeam=t=>{const{id,...d}=t;put('teams/'+id,d)};
 const cur=()=>teams().find(t=>t.id===ui.cur&&!t.done);
 /* on[playerId] = Set of team ids */
-function index(skip){const on={};for(const t of teams())if(t.id!==skip)for(const p of t.picks)(on[p.id]??=new Set).add(t.id);return on}
+function index(skip,f){const on={};for(const t of teams())if(t.id!==skip&&(!f||f(t)))for(const p of t.picks)(on[p.id]??=new Set).add(t.id);return on}
 const both=(a,b)=>{if(!a||!b)return 0;if(a.size>b.size)[a,b]=[b,a];let n=0;for(const x of a)if(b.has(x))n++;return n};
 const pc=(k,n)=>Math.round(k/n*100);
 /* heat 0..1: rises smoothly with the share, and is held back while the sample is small */
@@ -541,7 +624,9 @@ const chip=p=>`<span class="st ${p.p}">${esc(p.p)}</span>`;
 function draft(){const t=cur(),s=cfg(),openD=teams().filter(x=>!x.done);$('dLive').hidden=!t;$('v-draft').classList.toggle('live',!!t);
   if(!t){const n=teams().filter(x=>x.done).length;
     $('dHead').innerHTML=`<div class="empty"><h2>${ui.mode==='real'?'Start a draft':'Start a practice draft'}</h2><p class="dim">Tap in each player you take. Every other player shows how often he is already on teams with the ones you hold.</p>
-    <label class="row" for="slot0">Your draft slot <select id="slot0" style="width:auto"><option value="">Not known yet</option>${Array.from({length:12},(_,i)=>`<option value="${i+1}">${i+1}</option>`).join('')}</select></label>
+    <label class="row" for="slot0">Your draft slot <select id="slot0" style="width:auto"><option value="">Not known yet</option>${Array.from({length:12},(_,i)=>`<option value="${i+1}"${+slot0===i+1?' selected':''}>${i+1}</option>`).join('')}</select></label>
+    <label class="row" for="tour0" style="max-width:100%">Tournament <select id="tour0" style="width:auto;max-width:230px">${tourOpts(addT?'':ui.tour,'<option value="">None</option>')}<option value="+"${addT?' selected':''}>Add new…</option></select></label>
+    ${addT?'<input id="tourN" placeholder="Tournament name" aria-label="Tournament name" maxlength="60" style="max-width:320px">':''}
     <button class="go" data-act="new">New ${ui.mode==='real'?'':'practice '}draft</button>${openD.map(x=>`<button data-act="resume" data-id="${esc(x.id)}">Resume ${esc(x.name)} (${x.picks.length} picks)</button>`).join('')}
     ${scan?'<p>Your screen was read. Start or resume a draft to see how those players fit.</p>':''}<p class="small dim">${n?n+(n===1?' finished team':' finished teams')+' counted':'No finished teams yet'}</p>${!n&&ui.mode==='practice'?'<button data-act="sample">Load 50 sample teams to try it</button>':''}</div>`;return}
   const cnt=POS.map(p=>p+' '+t.picks.filter(x=>x.p===p).length).join('  '),rd=t.picks.length,full=rd>=s.size,mid=Math.round(overall(rd,t.slot||6.5));
@@ -551,13 +636,13 @@ function draft(){const t=cur(),s=cfg(),openD=teams().filter(x=>!x.done);$('dLive
   $('pos').innerHTML=['All',...POS].map(p=>`<button data-act="pos" data-v="${p}" aria-pressed="${p===filt}">${p}</button>`).join('');
   const q=$('q').value.trim().toLowerCase(),qs=slug(q),mine=new Set(t.picks.map(p=>p.id)),on=index(t.id),{o}=wk17();
   $('find').hidden=!!scan;
-  const rank=new Map(players.map((p,i)=>[p.id,p.adp??i+1]));
+  const rank=new Map(players.map((p,i)=>[p.id,p.adp??i+1])),tot=teams().length-1;
   const pool=scan?scan.found.map(i=>byId[i]).filter(p=>p&&!mine.has(p.id)):players.filter(p=>!mine.has(p.id)&&(filt==='All'||p.p===filt)&&(!q||slug(p.n).replace(/-/g,' ').includes(qs.replace(/-/g,' '))||p.t.toLowerCase()===q));
   // the line that marks where the next turn falls by ADP; the list is centered on it
   let at=scan||q||full?-1:pool.findIndex(p=>rank.get(p.id)>=mid);if(at<0&&!scan&&!q&&!full)at=pool.length;
   const mark=`<div class="mark" id="mark">Your pick, ${t.slot?'#'+mid:'about #'+mid}</div>`;
   const row=p=>{const w=judge(on,p,t.picks,s)[0],x=w?w.h:0,c=mates(p,t.picks,o),rk=rank.get(p.id);
-    return `<div class="pl" style="${tint(x)}"><span class="rk">${rk?Math.round(rk):''}</span><button class="who" data-act="info" data-id="${esc(p.id)}">${chip(p)}<b>${esc(p.n)}</b>${c.same.length?`<span class="tag" aria-label="${esc(p.t)}, same team as ${c.same.length} of your picks">${esc(p.t)}${c.same.length>1?' ×'+c.same.length:''}</span>`:`<span class="tm3">${esc(p.t)}</span>`}${c.opp.length?`<span class="tag w" aria-label="plays ${esc(c.v)} in Week 17, ${c.opp.length} of your picks">v ${esc(c.v)}${c.opp.length>1?' ×'+c.opp.length:''}</span>`:''}</button>${w&&w.n>1?`<span class="pct">${pc(w.k,w.n)}%</span>`:''}<button class="go add1" data-act="pick" data-id="${esc(p.id)}" aria-label="Draft ${esc(p.n)}"${full?' disabled style="opacity:.35"':''}>Draft</button></div>`};
+    return `<div class="pl" style="${tint(x)}"><span class="rk">${rk?Math.round(rk):''}</span><button class="who" data-act="info" data-id="${esc(p.id)}">${chip(p)}<b>${esc(p.n)}</b>${c.same.length?`<span class="tag" aria-label="${esc(p.t)}, same team as ${c.same.length} of your picks">${esc(p.t)}${c.same.length>1?' ×'+c.same.length:''}</span>`:`<span class="tm3">${esc(p.t)}</span>`}${c.opp.length?`<span class="tag w" aria-label="plays ${esc(c.v)} in Week 17, ${c.opp.length} of your picks">v ${esc(c.v)}${c.opp.length>1?' ×'+c.opp.length:''}</span>`:''}</button>${aimDot(aim(p.id,on[p.id]?.size||0,tot))}${w&&w.n>1?`<span class="pct">${pc(w.k,w.n)}%</span>`:''}<button class="go add1" data-act="pick" data-id="${esc(p.id)}" aria-label="Draft ${esc(p.n)}"${full?' disabled style="opacity:.35"':''}>Draft</button></div>`};
   const L=$('list'),from=L.scrollTop;
   L.innerHTML=(scan?`<div class="row" style="margin-block:4px 8px"><h3 class="grow">On your screen: ${pool.length}</h3><button data-act="unscan">Full list</button></div>${(pool.length||scan.ros&&scan.lost.length)&&!full?`<button class="${scan.avail?'':'go'}" style="width:100%;margin-bottom:8px" data-act="addall">${scan.ros?'This is my roster, add '+(pool.length+scan.lost.length):'These are my picks, add '+pool.length}</button>`:''}${pool.some(p=>scan.unsure.has(p.id))?'<p class="small dim" style="margin-bottom:8px">Two players share a name here. Tap Draft on the right one.</p>':''}${scan.miss.length?`<p class="small dim" style="margin-bottom:8px">Not on your player list: ${esc(scan.miss.join(', '))}${scan.ros?' (will be added too)':''}</p>`:''}`:'')+
    pool.map((p,i)=>(i===at?mark:'')+row(p)).join('')+(at===pool.length&&at>0?mark:'')+
@@ -572,7 +657,7 @@ function lineup(picks,size){const left=picks.slice(),out=SLOTS.map(sl=>{const i=
   // FLEX is only filled once the starting spots of that position are, which the order above guarantees
   while(out.length<size||left.length)out.push({sl:'BN',p:left.shift()||null});return out}
 function roster(){const t=cur(),op=teams().filter(x=>!x.done);
-  $('roster').innerHTML=t?rosterView(t,`<div class="rh"><h2 class="grow">${esc(t.name)}</h2><span class="small dim">${t.picks.length} of ${cfg().size} picks</span></div>`)
+  $('roster').innerHTML=t?rosterView(t,`<div class="rh"><h2 class="grow">${esc(t.name)}</h2><span class="small dim">${t.picks.length} of ${cfg().size} picks</span></div>${t.tour?`<p class="small dim" style="margin:-6px 0 6px">${esc(tourName(t.tour))}</p>`:''}`)
    :`<div class="empty"><h2>${op.length?'No draft open':'No draft in progress'}</h2><p class="dim">${op.length?'You have an unfinished draft. Resume it to see the team here.':'Start a draft and your team shows here, slot by slot. For a finished team, tap it under Teams.'}</p>${op.map(x=>`<button class="go" data-act="resume" data-id="${esc(x.id)}">Resume ${esc(x.name)} (${x.picks.length} picks)</button>`).join('')||'<button class="go" data-act="tab" data-v="draft">Go to draft</button>'}</div>`}
 function rosterView(t,head){const s=cfg();
   const on=index(t.id),{o}=wk17(),need={QB:1,RB:2,WR:3,TE:1},rank=new Map(players.map((p,i)=>[p.id,p.adp??i+1])),adp=players.some(p=>p.adp);
@@ -583,44 +668,100 @@ function rosterView(t,head){const s=cfg();
     return`<button class="rr" style="${tint(w?w.h:0)}" data-act="info" data-id="${esc(p.id)}"><span>${sl}</span><span class="st ${p.p}">${esc(tn)}</span><span><b>${esc(byId[p.id]?.n||p.n)}</b><span class="sub">${p.p}${c.same.length?`<span class="tag">${esc(tn)}${c.same.length>1?' ×'+c.same.length:''}</span>`:' '+esc(tn)}${c.opp.length?`<span class="tag w">v ${esc(c.v)}${c.opp.length>1?' ×'+c.opp.length:''}</span>`:''}</span></span><span>${rk?(adp?rk:Math.round(rk)):''}</span><span>${w&&w.n>1?pc(w.k,w.n)+'%':''}</span></button>`}).join('')+
   '<p class="small dim" style="padding-top:10px">Repeat is each player\'s strongest overlap with someone else on this team, across your other teams. Tap a player for details.</p>'}
 
-function pairs(){const on=index(),tot=teams().length,q=slug($('exQ').value.trim()).replace(/-/g,' ');
-  $('exFind').hidden=!tot;$('exSub').textContent=tot?`Across ${tot} ${ui.mode==='real'?'':'practice '}${tot===1?'team':'teams'}. Tap a player to see his pairings.`:'';
-  if(!tot){$('exList').innerHTML=`<div class="empty"><p class="dim">Exposures show up here once you have logged a ${ui.mode==='real'?'':'practice '}team.</p><button class="go" data-act="tab" data-v="draft">Go to draft</button></div>`;return}
+const setHtml=(e,s)=>{if(e._h!==s){e._h=s;e.innerHTML=s}}; // leaves an open menu alone when nothing changed
+const has=(p,q)=>!q||slug(p.n).replace(/-/g,' ').includes(q)||p.t.toLowerCase()===q;
+function pairs(){const on=index(null,inT),all=teams(),tot=all.filter(inT).length,q=slug($('exQ').value.trim()).replace(/-/g,' '),g=ui.exG||'';
+  setHtml($('exT'),filtOpts());$('exT').value=ui.exT||'';$('exG').value=g;
+  $('exSub').textContent=tot?`Across ${tot} ${ui.mode==='real'?'':'practice '}${tot===1?'team':'teams'}${ui.exT?ui.exT==='-'?' with no tournament':' in '+tourName(ui.exT):''}. Tap a player for his pairings and target.`:`No ${ui.mode==='real'?'':'practice '}teams ${all.length?'in this tournament':'yet'}. You can still tap a player to set his target.`;
   $('exPos').innerHTML=['All',...POS].map(p=>`<button data-act="expo" data-v="${p}" aria-pressed="${p===expo}">${p}</button>`).join('');
-  const ids=new Set([...Object.keys(on),...(q?players.map(p=>p.id):[])]); // a search also finds players you do not have yet
-  const l=[...ids].map(i=>({p:byId[i],k:on[i]?.size||0})).filter(o=>o.p&&(expo==='All'||o.p.p===expo)&&(!q||slug(o.p.n).replace(/-/g,' ').includes(q)||o.p.t.toLowerCase()===q)).sort((a,b)=>b.k-a.k||a.p.n.localeCompare(b.p.n));
-  $('exList').innerHTML=l.map(({p,k})=>{return `<button class="pr" data-act="info" data-id="${esc(p.id)}"><span class="row"><span>${chip(p)} <b>${esc(p.n)}</b> <span class="small dim">${esc(p.t)}</span><br><span class="small dim">${k} of ${tot} teams</span></span><span class="pct">${pc(k,tot)}%</span></span><span class="bar" style="display:block"><i style="width:${pc(k,tot)}%"></i></span></button>`}).join('')||'<div class="empty"><p>No player matches.</p></div>'}
+  const ids=new Set([...Object.keys(on),...Object.keys(docs).filter(k=>k.startsWith('targets/')).map(k=>k.slice(8)),...(q||!tot?players.map(p=>p.id):[])]); // a search also finds players you do not have yet
+  const l=[...ids].map(i=>{const k=on[i]?.size||0;return{p:byId[i],k,t:target(i),a:aim(i,k,tot)}}).filter(o=>o.p&&(expo==='All'||o.p.p===expo)&&has(o.p,q)&&(!g||(g==='set'?o.t!=null:o.a?.s===g)))
+   .sort((a,b)=>(g==='low'||g==='high'?Math.abs(b.a.g)-Math.abs(a.a.g):0)||(tot?b.k-a.k||a.p.n.localeCompare(b.p.n):0));
+  $('exList').innerHTML=l.map(({p,k,t,a})=>`<button class="pr" data-act="info" data-id="${esc(p.id)}"><span class="row"><span>${chip(p)} <b>${esc(p.n)}</b> <span class="small dim">${esc(p.t)}</span><br><span class="small dim">${tot?`${k} of ${tot} teams`:t!=null?`Target ${t}%`:'No target'}</span>${a?`<br><span class="small">${aimText(a)}</span>`:''}</span><span class="pct">${tot?pc(k,tot)+'%':''}</span></span>${tot?`<span class="bar" style="display:block"><i style="width:${pc(k,tot)}%"></i>${t!=null?`<u style="left:${Math.min(t,99.5)}%"></u>`:''}</span>`:''}</button>`).join('')||`<div class="empty"><p>${g?'No players to show. Tap a player to set a target for him.':'No player matches.'}</p></div>`}
+function setTarget(id,v){v=String(v).trim();const n=Math.round(parseFloat(v)*10)/10;if(v&&!(n>=0&&n<=100))return toast('Enter a target from 0 to 100');
+  if((v?n:undefined)===target(id))return;put('targets/'+id,v?{t:n}:null);toast(v?'Target saved':'Target removed');const s=$('aimT');if(s)s.innerHTML=sheetAim(id);render()}
+let sheetAim=()=>'';
+
+/* ---------- player news, collected into news.json by scripts/news.sh ---------- */
+let feed=LS.get('news',null),newsAt=0,nwPos='All';
+async function fetchNews(){if(!/^http/.test(location.protocol)||document.hidden||Date.now()-newsAt<24e4)return;newsAt=Date.now();
+  for(const u of places('news','news.json'))
+    try{const q=await fetch(u,{cache:'no-cache'});if(!q.ok)continue;const d=await q.json();if(!Array.isArray(d.items))continue;
+      const a=d.items.filter(x=>x&&x.name&&x.head&&Date.parse(x.time)).map(x=>({id:slug(String(x.name)),name:String(x.name),head:String(x.head),text:String(x.text||''),url:/^https:\/\//.test(x.url)?x.url:'',at:Date.parse(x.time)})).sort((a,b)=>b.at-a.at);
+      if(!same(a,feed)){feed=a;LS.set('news',a);if(ui.tab==='news')news()}return}catch{}}
+setInterval(fetchNews,3e5);
+const ago=t=>{const m=Math.max(0,Math.round((Date.now()-t)/6e4));return m<60?m+' min ago':m<1440?Math.round(m/60)+' hr ago':m<10080?Math.round(m/1440)+(m<2160?' day ago':' days ago'):fmtDay(t)};
+const story=(x,named)=>{const p=byId[x.id];return`<div class="nw">${named?(p?`<button class="tmb" data-act="info" data-id="${esc(p.id)}">${chip(p)} <b>${esc(p.n)}</b> <span class="small dim">${esc(p.t)}</span></button>`:`<b>${esc(x.name)}</b>`):''}<p style="font-weight:600">${esc(x.head)}</p>${x.text?`<p>${esc(x.text)}</p>`:''}<div class="small dim">${ago(x.at)}${x.url?` · <a href="${esc(x.url)}" target="_blank" rel="noopener">RotoWire</a>`:' · RotoWire'}</div></div>`};
+function news(){const has0=feed&&feed.length,S=ui.nwS||'',q=slug($('nwQ').value.trim()).replace(/-/g,' ');$('nwFind').hidden=!has0;$('nwS').value=S;
+  if(!has0){$('nwSub').textContent='';$('nwList').innerHTML='<div class="empty"><p class="dim">No news yet. News loads here on the GitHub version of this page, once its news collector has run.</p></div>';return}
+  $('nwSub').textContent=`From RotoWire. Newest item ${ago(feed[0].at)}.`;
+  $('nwPos').innerHTML=['All',...POS].map(p=>`<button data-act="nwpos" data-v="${p}" aria-pressed="${p===nwPos}">${p}</button>`).join('');
+  const on=S==='mine'?index():null,l=feed.filter(x=>{const p=byId[x.id];return(S==='all'||p)&&(S!=='mine'||on[x.id])&&(S!=='aim'||target(x.id)!=null)&&(nwPos==='All'||p?.p===nwPos)&&has(p||{n:x.name,t:''},q)});
+  $('nwList').innerHTML=l.slice(0,40+more*40).map(x=>story(x,true)).join('')+(l.length>40+more*40?'<button style="width:100%;margin-top:10px" data-act="more">Show older news</button>':'')||'<div class="empty"><p>No news for these players in the last 30 days.</p></div>'}
+const newsCard=id=>{const l=(feed||[]).filter(x=>x.id===id);return l.length?`<div class="blk"><h3>Latest news</h3>${l.slice(0,5).map(x=>story(x)).join('')}</div>`:''};
+
+/* ---------- ADP changes ---------- */
+function adpMoves(A,B){return Object.values(H.pl).filter(p=>p.v.has(B)).map(p=>{const a=p.v.get(A),b=p.v.get(B);return{p:byId[p.id]||p,a,b,d:a==null?null:Math.round((a-b)*10)/10}})}
+const move=d=>d==null?'New':d>0?`<span class="up">▲ ${d.toFixed(1)}</span>`:d<0?`<span class="red">▼ ${(-d).toFixed(1)}</span>`:'<span class="dim">0</span>';
+const span=d=>d===7?'1 week':d%7===0&&d>7?d/7+' weeks':d+(d===1?' day':' days');
+function adp(){const days=cfg().days,T=H?.times||[];$('adFind').hidden=T.length<1;
+  if(!H){$('adSub').textContent='';$('adList').innerHTML=`<div class="empty"><p class="dim">No ADP history yet. Once a daily adp.csv is in your repository, it loads here by itself. You can also load a file in Setup.</p><button data-act="adsample">Load sample ADP to try it</button></div>`;return}
+  let R=ui.adR??0;if(R!=='c'&&!(R<days.length))R=0;const S=ui.adS||'big';$('adS').value=S;
+  $('adR').innerHTML=[...days.map((d,i)=>[i,span(d)]),['c','Custom']].map(([v,l])=>`<button data-act="adr" data-v="${v}" aria-pressed="${v===R}" style="padding-inline:2px">${l}</button>`).join('');
+  $('adPos').innerHTML=['All',...POS].map(p=>`<button data-act="adpos" data-v="${p}" aria-pressed="${p===adPos}">${p}</button>`).join('');
+  let B=T.at(-1),A;$('adC').hidden=R!=='c';
+  if(R==='c'){if(T.includes(ui.adB))B=ui.adB;A=T.includes(ui.adA)?ui.adA:T[0];if(A>B)[A,B]=[B,A];
+    const o=x=>T.slice().reverse().map(t=>`<option value="${t}"${t===x?' selected':''}>${fmtDay(t)}</option>`).join('');setHtml($('adA'),o(A));setHtml($('adB'),o(B));$('adA').value=A;$('adB').value=B}
+  else A=snapBack(days[R]);
+  const old=Math.floor((Date.now()-T.at(-1))/DAY),q=slug($('adQ').value.trim()).replace(/-/g,' ');
+  $('adSub').innerHTML=(H.sample?'<b>Sample data, not real ADP.</b> ':'')+(A&&A!==B?`${fmtDay(A)} to ${fmtDay(B)}. ▲ means he is going earlier.`:'')+(!H.sample&&old>1?` Last updated ${old} days ago.`:'');
+  if(!A||A===B){$('adList').innerHTML=`<div class="empty"><p class="dim">${R==='c'?'Choose two different dates.':`Not enough history for ${span(days[R])} yet. ADP starts ${fmtDay(T[0])}${T.length>1?' and runs to '+fmtDay(B):''}.`}</p></div>`;if(S!=='adp'||R==='c')return}
+  const l=adpMoves(A,B).filter(o=>(adPos==='All'||o.p.p===adPos)&&has(o.p,q)&&(S==='up'?o.d>0:S==='down'?o.d<0:S==='big'&&!q?o.d:true))
+   .sort((a,b)=>S==='adp'?a.b-b.b:S==='up'?b.d-a.d:S==='down'?a.d-b.d:Math.abs(b.d||0)-Math.abs(a.d||0)||a.b-b.b);
+  $('adList').innerHTML=l.map(({p,a,b,d})=>`<button class="pr" data-act="info" data-id="${esc(p.id)}"><span class="row"><span>${chip(p)} <b>${esc(p.n)}</b> <span class="small dim">${esc(p.t)}</span><br><span class="small dim">${a==null?'':a.toFixed(1)+' → '}${b.toFixed(1)}</span></span><span class="pct">${move(d)}</span></span></button>`).join('')||'<div class="empty"><p>No moves to show for this range.</p></div>'}
+function adpCard(id){const p=H?.pl[id];if(!p)return'';const B=H.times.at(-1),ts=H.times.filter(t=>p.v.has(t)).slice(-60),v=ts.map(t=>p.v.get(t)),lo=Math.min(...v),hi=Math.max(...v),w=ts.at(-1)-ts[0]||1;
+  return `<div class="blk"><h3>ADP ${v.at(-1).toFixed(1)}${ts.at(-1)!==B?' on '+fmtDay(ts.at(-1)):''}</h3>${H.sample?'<p class="small dim">Sample data, not real ADP</p>':''}
+  <p style="margin-top:6px;display:flex;gap:18px;flex-wrap:wrap">${cfg().days.map(d=>{const A=snapBack(d);return A&&p.v.has(A)&&p.v.has(B)?`<span>${span(d)} ${move(Math.round((p.v.get(A)-p.v.get(B))*10)/10)}</span>`:''}).join('')}</p>
+  ${ts.length>1?`<svg class="spark" viewBox="0 0 300 70" preserveAspectRatio="none" role="img" aria-label="ADP from ${v[0]} on ${fmtDay(ts[0])} to ${v.at(-1)} on ${fmtDay(ts.at(-1))}"><polyline fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" points="${ts.map((t,i)=>((t-ts[0])/w*300).toFixed(1)+','+(hi===lo?35:5+(v[i]-lo)/(hi-lo)*60).toFixed(1)).join(' ')}"/></svg>
+  <div class="row small dim" style="justify-content:space-between"><span>${fmtDay(ts[0])}: ${v[0].toFixed(1)}</span><span>Up = earlier</span><span>${fmtDay(ts.at(-1))}: ${v.at(-1).toFixed(1)}</span></div>`:''}</div>`}
 
 let view=null,back=0;
 function teamsV(){const ts=teams(),vt=ts.find(t=>t.id===view);if(!vt)view=null;
   $('v-teams').style.paddingTop=vt?'0':'';
-  if(vt){$('teams').innerHTML=rosterView(vt,`<div class="rh"><button data-act="back" aria-label="Back to all teams">‹ Teams</button><h2 class="grow">${esc(vt.name)}</h2><span class="small dim">${vt.done?'':'In progress, '}${vt.picks.length} players</span></div>`);return}
+  if(vt){$('teams').innerHTML=rosterView(vt,`<div class="rh"><button data-act="back" aria-label="Back to all teams">‹ Teams</button><h2 class="grow">${esc(vt.name)}</h2><span class="small dim">${vt.done?'':'In progress, '}${vt.picks.length} players</span></div>${vt.tour?`<p class="small dim" style="margin:-4px 0 6px">${esc(tourName(vt.tour))}</p>`:''}`);return}
   if(!ts.length){$('teams').innerHTML=`<div class="empty"><h2>No ${ui.mode==='real'?'':'practice '}teams yet</h2><p class="dim">Finished and in-progress drafts are listed here.</p><button class="go" data-act="tab" data-v="draft">Go to draft</button></div>`;return}
-  const sets=ts.map(t=>new Set(t.picks.map(p=>p.id)));
-  $('teams').innerHTML=`<h2>${ts.length} ${ui.mode==='real'?'':'practice '}${ts.length===1?'team':'teams'}</h2>`+ts.map((t,i)=>{let b=0,bi=-1;sets.forEach((x,j)=>{if(j!==i){const k=both(sets[i],x);if(k>b){b=k;bi=j}}});
-   return `<div class="tm"><div class="row"><button class="tmb grow" data-act="view" data-id="${esc(t.id)}" style="width:auto"><h3>${esc(t.name)}</h3><span class="small dim">${t.done?new Date(t.at).toLocaleDateString(undefined,{month:'short',day:'numeric'}):'In progress'}, ${t.picks.length} players${bi>=0?`. Closest match: ${esc(ts[bi].name)}, ${b} shared`:''}</span></button><button data-act="open" data-id="${esc(t.id)}" aria-expanded="${open===t.id}">${open===t.id?'Close':'Edit'}</button></div>
+  const sets=ts.map(t=>new Set(t.picks.map(p=>p.id))),opts=filtOpts(),shown=ts.filter(inT).length;
+  $('teams').innerHTML=`<h2>${ts.length} ${ui.mode==='real'?'':'practice '}${ts.length===1?'team':'teams'}</h2>${tours().length?`<select id="tmT" aria-label="Tournament" style="margin-top:10px">${opts}</select>${ui.exT?`<p class="small dim" style="margin-top:6px">Showing ${shown}</p>`:''}`:''}`+ts.map((t,i)=>{if(!inT(t))return'';let b=0,bi=-1;sets.forEach((x,j)=>{if(j!==i){const k=both(sets[i],x);if(k>b){b=k;bi=j}}});
+   return `<div class="tm"><div class="row"><button class="tmb grow" data-act="view" data-id="${esc(t.id)}" style="width:auto"><h3>${esc(t.name)}</h3><span class="small dim">${t.tour?esc(tourName(t.tour))+'. ':''}${t.done?new Date(t.at).toLocaleDateString(undefined,{month:'short',day:'numeric'}):'In progress'}, ${t.picks.length} players${bi>=0?`. Closest match: ${esc(ts[bi].name)}, ${b} shared`:''}</span></button><button data-act="open" data-id="${esc(t.id)}" aria-expanded="${open===t.id}">${open===t.id?'Close':'Edit'}</button></div>
    <button class="tmb" data-act="view" data-id="${esc(t.id)}" aria-label="Open ${esc(t.name)}"><span class="mini">${t.picks.map(p=>`<span class="st ${p.p}">${esc(last(p.n))}</span>`).join('')}</span></button>
-   ${open===t.id?`<div class="row"><input id="rn" class="grow" value="${esc(t.name)}" aria-label="Team name" maxlength="40"><button data-act="rename" data-id="${esc(t.id)}">Rename</button></div><div class="row" style="margin-top:8px"><button data-act="resume" data-id="${esc(t.id)}">Change players</button><button data-act="move" data-id="${esc(t.id)}">Move to ${t.practice?'real':'practice'}</button><button class="bad" data-act="del" data-id="${esc(t.id)}">Delete</button></div>`:''}</div>`}).join('')}
+   ${open===t.id?`<div class="row"><input id="rn" class="grow" value="${esc(t.name)}" aria-label="Team name" maxlength="40"><button data-act="rename" data-id="${esc(t.id)}">Rename</button></div><label class="row" for="teamT" style="margin-top:8px">Tournament <select id="teamT" class="grow" data-id="${esc(t.id)}">${tourOpts(t.tour,'<option value="">None</option>')}</select></label><div class="row" style="margin-top:8px"><button data-act="resume" data-id="${esc(t.id)}">Change players</button><button data-act="move" data-id="${esc(t.id)}">Move to ${t.practice?'real':'practice'}</button><button class="bad" data-act="del" data-id="${esc(t.id)}">Delete</button></div>`:''}</div>`}).join('')}
 
-function setup(){const s=cfg(),gm=wk17().g;$('gInfo').textContent=!docs['meta/games']?'Using the 2026 season\'s Week 17. Replace it when next season\'s schedule comes out.':gm.length?gm.length+' games: '+gm.join(', '):'Week 17 colors are off.';for(const[i,k]of[['sMax','red'],['sMin','min'],['sSize','size']])if(document.activeElement!==$(i))$(i).value=s[k];
+function setup(){setHtml($('tList'),tours().map(t=>{const n=Object.keys(docs).filter(k=>k.startsWith('teams/')&&docs[k].tour===t.id).length;return`<div class="row"><input id="tn-${esc(t.id)}" class="grow" value="${esc(t.name)}" aria-label="Tournament name" maxlength="60"><button data-act="tname" data-id="${esc(t.id)}">Rename</button><button class="bad" data-act="tdel" data-id="${esc(t.id)}" aria-label="Delete ${esc(t.name)}">Delete</button></div><p class="small dim" style="margin-top:-4px">${n} ${n===1?'team':'teams'}</p>`}).join(''));
+  if(document.activeElement!==$('sDays'))$('sDays').value=cfg().days.join(', ');
+  $('adInfo').textContent=H?`${remote?'Loading by itself from adp.csv':H.sample?'Sample data, not real ADP':'Loaded by hand'}: ${H.times.length} ${H.times.length===1?'day':'updates'}, ${Object.keys(H.pl).length} players, newest ${fmtDay(H.times.at(-1))}.`:'None yet. A file named adp.csv beside this page loads by itself.';
+  const s=cfg(),gm=wk17().g;$('gInfo').textContent=!docs['meta/games']?'Using the 2026 season\'s Week 17. Replace it when next season\'s schedule comes out.':gm.length?gm.length+' games: '+gm.join(', '):'Week 17 colors are off.';for(const[i,k]of[['sMax','red'],['sMin','min'],['sSize','size']])if(document.activeElement!==$(i))$(i).value=s[k];
   const l=docs['meta/players'];$('plInfo').textContent=l&&l.text?`${players.length} players, loaded ${new Date(l.at).toLocaleDateString()}.`:`${players.length} players. This is a starter list from 2026 preseason rankings (NBC Sports), so teams and order will be out of date.`}
 
-function info(id){const p=byId[id];if(!p)return;const vt=ui.tab==='teams'&&view?teams().find(x=>x.id===view):null,t=vt||(ui.tab==='draft'||ui.tab==='roster'?cur():null),held=t?.picks.some(x=>x.id===id),on=index(t?.id),s=cfg(),n=on[id]?.size||0,tot=teams().filter(x=>x.id!==t?.id).length;
+function info(id){const p=byId[id];if(!p)return;const vt=ui.tab==='teams'&&view?teams().find(x=>x.id===view):null,t=vt||(ui.tab==='draft'||ui.tab==='roster'?cur():null),held=t?.picks.some(x=>x.id===id),f=ui.tab==='pairs'&&ui.exT?inT:null,on=index(t?.id,f),s=cfg(),n=on[id]?.size||0,tot=teams().filter(x=>x.id!==t?.id&&(!f||f(x))).length;
+  sheetAim=i=>{const a=aim(i,n,tot);return a?aimText(a):''};
   const pals=Object.keys(on).filter(i=>i!==id).map(i=>({p:byId[i],k:both(on[id],on[i])})).filter(o=>o.k).sort((a,b)=>b.k-a.k||a.p.n.localeCompare(b.p.n));
   const co=t?mates(p,t.picks,wk17().o):null;
   const vs=t&&(!held||vt)?judge(on,p,t.picks.filter(x=>x.id!==id),s):[];
-  $('sheet').innerHTML=`<div class="row"><div class="grow"><h2>${esc(p.n)}</h2><p class="dim" style="margin-top:4px">${chip(p)} ${esc(p.t)}, on ${n} of ${tot} teams</p></div><button data-act="close">Close</button></div>
+  $('sheet').innerHTML=`<div class="row"><div class="grow"><h2>${esc(p.n)}</h2><p class="dim" style="margin-top:4px">${chip(p)} ${esc(p.t)}, on ${n} of ${tot} teams${f?ui.exT==='-'?' with no tournament':' in '+esc(tourName(ui.exT)):''}</p></div><button data-act="close">Close</button></div>
   ${held&&!vt?`<button class="bad" style="margin-top:12px" data-act="unpick" data-id="${esc(id)}">Remove from this team</button>`:t&&!vt&&t.picks.length<s.size?`<button class="go" style="margin-top:12px;width:100%" data-act="pick" data-id="${esc(id)}">Draft ${esc(last(p.n))}</button>`:''}
+  <div class="row" style="margin-top:14px"><label for="tgt" style="font-weight:600">Target exposure</label><input id="tgt" data-id="${esc(id)}" type="text" inputmode="decimal" value="${target(id)??''}" placeholder="None" style="width:84px">% <button data-act="tsave" data-id="${esc(id)}">Save</button></div><p class="small" id="aimT" style="margin-top:4px">${sheetAim(id)}</p>
   ${vs.length?`<div class="blk"><h3>${vt?'With the rest of this team':'With the players you hold'}</h3>${vs.map(r=>`<div class="pr ht" style="${tint(r.h)}"><span class="row"><span>${esc(r.x.n)}</span><span class="small ${tone(r.h)}">${r.k} of his ${r.n} teams, ${pc(r.k,r.n)}%</span></span></div>`).join('')}</div>`:''}
   ${co&&(co.same.length||co.opp.length)?`<div class="blk"><h3>Correlation with this team</h3>${co.same.length?`<p style="margin-top:8px"><span class="tag">Same team</span> ${esc(co.same.map(x=>x.n).join(', '))}</p>`:''}${co.opp.length?`<p style="margin-top:8px"><span class="tag w">Week 17 v ${esc(co.v)}</span> ${esc(co.opp.map(x=>x.n).join(', '))}</p>`:''}</div>`:''}
+  ${newsCard(id)}${adpCard(id)}
   <div class="blk"><h3>Pairings</h3>${pals.length?pals.map(o=>{const h=heat(o.k,n,s);return`<button class="pr ht" data-act="info" data-id="${esc(o.p.id)}" style="${tint(h)}"><span class="row"><span>${chip(o.p)} ${esc(o.p.n)}</span><span class="small ${tone(h)}">${o.k} of ${n}, ${pc(o.k,n)}%</span></span></button>`}).join(''):'<p class="dim" style="margin-top:6px">He is not on any other team yet.</p>'}</div>`;
   if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0}
 
 function render(){document.querySelectorAll('[data-act=mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===ui.mode));
-  $('nav').innerHTML=[['draft','Draft'],['roster','Roster'],['pairs','Exposures'],['teams','Teams'],['setup','Setup']].map(([k,l])=>`<button data-act="tab" data-v="${k}"${k===ui.tab?' aria-current="page"':''}>${l}</button>`).join('');
-  for(const k of['draft','roster','pairs','teams','setup'])$('v-'+k).hidden=k!==ui.tab;
-  if(ui.tab==='teams'&&document.activeElement?.id==='rn')return;
-  ({draft,roster,pairs,teams:teamsV,setup})[ui.tab]()}
+  $('nav').innerHTML=[['draft','Draft'],['roster','Roster'],['pairs','Exposures'],['teams','Teams'],['news','News'],['adp','ADP']].map(([k,l])=>`<button data-act="tab" data-v="${k}"${k===ui.tab?' aria-current="page"':''}>${l}</button>`).join('');
+  ui.tab==='setup'?$('setB').setAttribute('aria-current','page'):$('setB').removeAttribute('aria-current');
+  for(const k of['draft','roster','pairs','teams','news','adp','setup'])$('v-'+k).hidden=k!==ui.tab;
+  if(['rn','tourN'].includes(document.activeElement?.id)&&!document.activeElement.closest('[hidden]'))return;
+  ({draft,roster,pairs,teams:teamsV,news,adp,setup})[ui.tab]()}
 
 /* ---------- actions ---------- */
 let tt,undo;
@@ -635,7 +776,9 @@ const arm=b=>{if(b.dataset.armed)return true;const o=b.textContent;b.dataset.arm
 const act={
  mode(b){ui.mode=b.dataset.v;view=null;open=null;more=0;top0()},
  tab(b){ui.tab=b.dataset.v;view=null;more=0;top0()},
- new(){const t={...newTeam(),slot:+$('slot0')?.value||null};saveTeam(t);ui.cur=t.id;more=0;top0()},
+ new(){const name=addT?$('tourN').value:'';if(addT&&!name.trim()){$('tourN').focus();toast('Enter the tournament name, or choose None');return 1}
+  if(addT){ui.tour=addTour(name);addT=false}if(ui.tour&&!docs['tours/'+ui.tour])ui.tour='';
+  const t={...newTeam(),slot:+slot0||null,...(ui.tour?{tour:ui.tour}:{})};slot0='';saveTeam(t);ui.cur=t.id;more=0;top0()},
  resume(b){const t=teams().find(x=>x.id===b.dataset.id);if(t.done)saveTeam({...t,done:false});ui.cur=t.id;ui.tab='draft';open=null;top0()},
  switch(){const o=teams().filter(t=>!t.done),i=o.findIndex(t=>t.id===ui.cur);ui.cur=o[(i+1)%o.length].id;more=0;top0()},
  finish(){const t=cur();if(!t.picks.length){put('teams/'+t.id,null)}else{saveTeam({...t,done:true});toast(t.name+' saved',()=>{saveTeam({...t,done:false});ui.cur=t.id;ui.tab='draft'})}ui.cur=null;$('q').value='';top0()},
@@ -650,6 +793,15 @@ const act={
  nogames(){put('meta/games',{text:'',at:Date.now()});toast('Week 17 colors are off')},
  view(b){back=$('main').scrollTop;view=b.dataset.id;$('main').scrollTop=0},
  back(){view=null;queueMicrotask(()=>$('main').scrollTop=back)},
+ tadd(){const v=$('tNew').value;if(!v.trim())return void toast('Enter a name first');addTour(v);$('tNew').value='';toast('Tournament added')},
+ tname(b){const v=$('tn-'+b.dataset.id).value.trim(),k='tours/'+b.dataset.id;if(v){put(k,{...docs[k],name:v.slice(0,60)});toast('Tournament renamed')}},
+ tdel(b){if(!arm(b))return 1;const i=b.dataset.id;for(const k in{...docs})if(k.startsWith('teams/')&&docs[k].tour===i){const{tour,...d}=docs[k];put(k,d)}put('tours/'+i,null);if(ui.tour===i)ui.tour='';toast('Tournament deleted. Its teams were kept.')},
+ tsave(b){setTarget(b.dataset.id,$('tgt').value);return 1},
+ adr(b){ui.adR=b.dataset.v==='c'?'c':+b.dataset.v},adpos(b){adPos=b.dataset.v},nwpos(b){nwPos=b.dataset.v;more=0},
+ adclear(b){if(!docs['meta/adp'])return void toast('Nothing was loaded by hand');if(!arm(b))return 1;put('meta/adp',null);loadAdp();toast('Loaded ADP cleared')},
+ adsample(){if(remote)return void toast('Real ADP is already loading from adp.csv');const d0=new Date;d0.setHours(0,0,0,0);const pl={},times=[];for(let i=29;i>=0;i--){const d=new Date(d0);d.setDate(d.getDate()-i);times.push(d.getTime())}
+  players.slice(0,240).forEach((p,i)=>{let a=i+1,drift=(Math.random()-.5)*(.15+i*.004);const v=new Map;for(const t of times){if(Math.random()<.04)drift=(Math.random()-.5)*(.3+i*.012);a=Math.max(1,a+drift+(Math.random()-.5)*(.2+i*.006));v.set(t,Math.round(a*10)/10)}pl[p.id]={n:p.n,p:p.p,t:p.t,v}});
+  put('meta/adp',{text:adpText({times,pl}),sample:true,at:Date.now()});loadAdp();toast('30 days of sample ADP loaded')},
  undo(){$('toast').hidden=true;undo?.();jump='glide'},
  pos(b){filt=b.dataset.v;jump='now'},expo(b){expo=b.dataset.v},more(){more++},
  open(b){open=open===b.dataset.id?null:b.dataset.id},
@@ -666,6 +818,7 @@ const act={
   for(const k in{...docs})if(k.startsWith('teams/')&&docs[k].sample)put(k,null);
   const cap={QB:3,RB:7,WR:9,TE:3},min={QB:2,RB:5,WR:6,TE:2},g=()=>Math.random()+Math.random()+Math.random()-1.5; // roughly a bell curve
   const deck=players.filter(p=>p.t!=='FA'),used={}; // favor names used less so far, to keep exposure even
+  const st=[addTour('Sample tournament A'),addTour('Sample tournament B')];
   for(let i=0;i<50;i++){const slot=i%12+1,mine=[],c={QB:0,RB:0,WR:0,TE:0};
     // everyone drafts off the list with some disagreement, which grows in later rounds
     const board=deck.map((p,j)=>({p,v:(p.adp??j+1)+g()*(5+j*.22)})).sort((a,b)=>a.v-b.v).map(x=>x.p),gone=new Set;let k=0;
@@ -675,27 +828,44 @@ const act={
       let a=board.filter(p=>!gone.has(p.id)&&(must?short.includes(p.p):c[p.p]<cap[p.p])&&!(r<5&&p.p==='QB'&&c.QB)&&!(r<8&&p.p==='TE'&&c.TE)).slice(0,6);
       if(!a.length)a=deck.filter(p=>!mine.some(m=>m.id===p.id)&&(must?short.includes(p.p):c[p.p]<cap[p.p])).slice(-12);
       const p=a.map(p=>({p,v:(used[p.id]||0)+Math.random()*4})).sort((x,y)=>x.v-y.v)[0]?.p;if(!p)break;used[p.id]=(used[p.id]||0)+1;gone.add(p.id);c[p.p]++;mine.push({id:p.id,n:p.n,p:p.p,t:p.t})}
-    put('teams/'+nid(),{name:'Sample '+(i+1),at:base-1e6+i,practice:true,done:true,sample:true,slot,picks:mine})}
+    put('teams/'+nid(),{name:'Sample '+(i+1),at:base-1e6+i,practice:true,done:true,sample:true,slot,tour:st[i%5<3?0:1],picks:mine})}
   loadPlayers();toast('50 sample teams loaded in Practice')},
- clearp(b){if(!arm(b))return 1;let n=0;for(const k in{...docs})if(k.startsWith('teams/')&&docs[k].practice){put(k,null);n++}toast(n+' practice teams deleted')}
+ clearp(b){if(!arm(b))return 1;let n=0;for(const k in{...docs})if(k.startsWith('teams/')&&docs[k].practice){put(k,null);n++}for(const t of tours())if(/^Sample tournament [AB]$/.test(t.name)&&!Object.keys(docs).some(k=>k.startsWith('teams/')&&docs[k].tour===t.id))put('tours/'+t.id,null);toast(n+' practice teams deleted')}
 };
-document.addEventListener('change',e=>{if(e.target.id!=='slot')return;const t=cur();saveTeam({...t,slot:+e.target.value||null});e.target.blur();jump='now';render()});
+document.addEventListener('change',e=>{const x=e.target,v=x.value;
+  if(x.id==='slot0'){slot0=v;return}
+  if(x.id==='tour0'){addT=v==='+';if(!addT)ui.tour=v;saveUi();draft();if(addT)$('tourN').focus();return}
+  if(x.id==='exT'||x.id==='tmT'){ui.exT=v;saveUi();x.blur();render();return}
+  if(x.id==='exG'){ui.exG=v;saveUi();x.blur();pairs();return}
+  if(x.id==='teamT'){const t=teams().find(t=>t.id===x.dataset.id);x.blur();const{tour,...d}=t;saveTeam(v?{...d,tour:v}:d);render();toast(v?'Moved to '+tourName(v):'Tournament removed');return}
+  if(x.id==='tgt'){setTarget(x.dataset.id,v);return}
+  if(x.id==='nwS'){ui.nwS=v;more=0;saveUi();x.blur();news();return}
+  if(x.id==='adS'){ui.adS=v;saveUi();x.blur();adp();return}
+  if(x.id==='adA'||x.id==='adB'){ui[x.id]=+v;saveUi();x.blur();adp();return}
+  if(x.id==='sDays'){const d=[...new Set((v.match(/\d+(\.\d+)?/g)||[]).map(Number).filter(n=>n>0&&n<=365))].slice(0,4);put('meta/settings',{...docs['meta/settings'],days:d.length?d:[1,3,7]});ui.adR=0;saveUi();x.blur();setup();toast('Time ranges saved');return}
+  if(x.id!=='slot')return;const t=cur();saveTeam({...t,slot:+e.target.value||null});e.target.blur();jump='now';render()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b){if(e.target===$('dlg'))$('dlg').close();return}
   if(b.disabled)return;const r=act[b.dataset.act](b);if(r===1)return;saveUi();render()});
-$('exQ').addEventListener('input',pairs);
+$('exQ').addEventListener('input',pairs);$('adQ').addEventListener('input',adp);$('nwQ').addEventListener('input',()=>{more=0;news()});
+$('adFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const d0=new Date;d0.setHours(0,0,0,0);const n=readAdp(await f.text(),d0.getTime());
+  if(!n)return toast('No ADP found. The file needs name, position and adp columns.');
+  const o=docs['meta/adp'],old=o&&!o.sample?readAdp(o.text):null; // add to what was loaded before
+  if(old){for(const k in old.pl){const x=n.pl[k];if(!x)n.pl[k]=old.pl[k];else for(const[t,v]of old.pl[k].v)if(!x.v.has(t))x.v.set(t,v)}n.times=[...new Set([...old.times,...n.times])].sort((a,b)=>a-b)}
+  const c=n.times.length;put('meta/adp',{text:adpText(n),at:Date.now()});loadAdp();render();toast(c+(c===1?' day':' days')+' of ADP loaded')});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){fetchAdp();fetchNews()}});
 $('q').addEventListener('input',()=>{jump='now';draft()});
-for(const i of['sMax','sMin','sSize'])$(i).addEventListener('change',()=>{const o=cfg();put('meta/settings',{red:num($('sMax').value,o.red,20,100),min:num($('sMin').value,o.min,2,50),size:num($('sSize').value,o.size,5,30)});$(i).blur();setup();toast('Setting saved')});
+for(const i of['sMax','sMin','sSize'])$(i).addEventListener('change',()=>{const o=cfg();put('meta/settings',{...docs['meta/settings'],red:num($('sMax').value,o.red,20,100),min:num($('sMin').value,o.min,2,50),size:num($('sSize').value,o.size,5,30)});$(i).blur();setup();toast('Setting saved')});
 $('plFile').addEventListener('change',async e=>{const f=e.target.files[0];if(f)useList(await f.text());e.target.value=''});
 $('rFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   try{const d=JSON.parse(await f.text());if(d.app!=='best-ball-pairs'||!d.docs)throw 0;let n=0;
-   for(const k in d.docs){const v=d.docs[k];if(!/^(teams|meta|players)\/[\w-]+$/.test(k)||!v||typeof v!=='object')continue;
+   for(const k in d.docs){const v=d.docs[k];if(!/^(teams|meta|players|tours|targets)\/[\w-]+$/.test(k)||!v||typeof v!=='object')continue;
     if(k.startsWith('teams/')){if(!Array.isArray(v.picks))continue;v.picks=v.picks.filter(p=>p&&typeof p.id==='string'&&typeof p.n==='string'&&POS.includes(p.p));v.name=String(v.name||'Team');n++}
+    if(k.startsWith('tours/')&&typeof v.name!=='string'||k.startsWith('targets/')&&!(v.t>=0&&v.t<=100))continue;
     put(k,v)}
-   loadPlayers();render();toast(n+' teams restored')}catch{toast('That is not a backup from this page')}});
+   loadAdp();render();toast(n+' teams restored')}catch{toast('That is not a backup from this page')}});
 $('scanUrl').value=location.href.split('#')[0]+'#scan=';
-const latest=()=>{const n=LS.get('srv',srv);if(same(n,srv))return;srv=n;const u=LS.get('ui',{});ui.mode=u.mode||ui.mode;ui.cur=u.cur??null;merge();loadPlayers();render()};
+const latest=()=>{const n=LS.get('srv',srv);if(same(n,srv))return;srv=n;const u=LS.get('ui',{});ui.mode=u.mode||ui.mode;ui.cur=u.cur??null;merge();loadAdp();render()};
 addEventListener('storage',latest);document.addEventListener('visibilitychange',()=>document.hidden||latest());
-takeScan();render();
+takeScan();render();fetchAdp();fetchNews();
 }
 </script></body></html>
-

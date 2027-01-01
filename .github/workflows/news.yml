@@ -1,0 +1,16 @@
+name: Player news
+on:
+  schedule:
+    - cron: "2-59/5 * * * *" # every 5 minutes, the shortest GitHub allows
+  workflow_dispatch: # adds a "Run workflow" button
+permissions:
+  contents: write
+concurrency:
+  group: player-news
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash scripts/news.sh
