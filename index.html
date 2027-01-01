@@ -60,6 +60,7 @@ section{padding-block:14px 28px}
 .pl{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line);margin-inline:-16px;padding:1px 10px 1px 16px;height:36px}
 .ht{margin-inline:-16px;padding-inline:16px}
 .pl .rk{flex:none;width:25px;font-size:13px;color:var(--dim);text-align:right}
+.pl .mv{flex:none;width:30px;margin-left:-12px;margin-right:-6px;font-size:12px;letter-spacing:-.2px;font-weight:600;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.mv.u{color:var(--wk)}.mv.d{color:var(--red)}
 .pl .who{flex:1;display:flex;align-items:center;gap:6px;border:0;background:none;text-align:left;padding:0;min-height:34px;font-weight:400;border-radius:4px;white-space:nowrap;overflow:hidden}
 .pl .who b{font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis}
 .pl .st{font-size:13px;line-height:18px;width:25px;text-align:center;flex:none}.mini .st{font-size:14px;padding:1px 6px}
@@ -77,7 +78,7 @@ section{padding-block:14px 28px}
  <div id="dLive" hidden>
   <div id="find"><input id="q" type="search" placeholder="Search" aria-label="Search player or team" autocomplete="off" autocorrect="off">
   <div class="pos" id="pos" role="group" aria-label="Position"></div></div>
-  <div class="legend"><span><i style="background:var(--same)"></i>Same team</span><span><i style="background:var(--wk)"></i>Week 17 opponent</span><span><i style="background:linear-gradient(90deg,#ffdd6b,#f55)"></i>Repeat pair</span></div>
+  <div class="legend"><span><i style="background:var(--same)"></i>Same team</span><span><i style="background:var(--wk)"></i>Week 17</span><span><i style="background:linear-gradient(90deg,#ffdd6b,#f55)"></i>Repeat pair</span><span id="lgAdp" hidden></span></div>
   <div id="list"></div>
  </div></div></section>
 
@@ -645,8 +646,13 @@ function draft(){const t=cur(),s=cfg(),openD=teams().filter(x=>!x.done);$('dLive
   // the line that marks where the next turn falls by ADP; the list is centered on it
   let at=scan||q||full?-1:pool.findIndex(p=>rank.get(p.id)>=mid);if(at<0&&!scan&&!q&&!full)at=pool.length;
   const mark=`<div class="mark" id="mark">Your pick, ${t.slot?'#'+mid:'about #'+mid}</div>`;
+  // ADP change over the range picked on the ADP tab. Sample numbers stay out of real drafts
+  const sp=H&&!(H.sample&&ui.mode==='real')?adpSpan():null,mv=sp&&sp.A&&sp.A!==sp.B;
+  $('lgAdp').hidden=!mv;if(mv)$('lgAdp').textContent='▲ ADP, '+(sp.R==='c'?'custom':span(s.days[sp.R]));
+  const shift=p=>{if(!mv)return'';const v=H.pl[p.id]?.v,a=v?.get(sp.A),b=v?.get(sp.B),d=a&&b?Math.round((a-b)*10)/10:0,n=Math.abs(d);
+    return`<span class="mv ${d>0?'u':'d'}"${d?` aria-label="ADP ${d>0?'up':'down'} ${n}"`:''}>${d?(d>0?'▲':'▼')+(n<10?n.toFixed(1):Math.round(n)):''}</span>`};
   const row=p=>{const w=judge(on,p,t.picks,s)[0],x=w?w.h:0,c=mates(p,t.picks,o),rk=rank.get(p.id);
-    return `<div class="pl" style="${tint(x)}"><span class="rk">${rk?Math.round(rk):''}</span><button class="who" data-act="info" data-id="${esc(p.id)}">${chip(p)}<b>${esc(p.n)}</b>${c.same.length?`<span class="tag" aria-label="${esc(p.t)}, same team as ${c.same.length} of your picks">${esc(p.t)}${c.same.length>1?' ×'+c.same.length:''}</span>`:`<span class="tm3">${esc(p.t)}</span>`}${c.opp.length?`<span class="tag w" aria-label="plays ${esc(c.v)} in Week 17, ${c.opp.length} of your picks">v ${esc(c.v)}${c.opp.length>1?' ×'+c.opp.length:''}</span>`:''}</button>${aimDot(aim(p.id,on[p.id]?.size||0,tot))}${w&&w.n>1?`<span class="pct">${pc(w.k,w.n)}%</span>`:''}<button class="go add1" data-act="pick" data-id="${esc(p.id)}" aria-label="Draft ${esc(p.n)}"${full?' disabled style="opacity:.35"':''}>Draft</button></div>`};
+    return `<div class="pl" style="${tint(x)}">${shift(p)}<span class="rk">${rk?Math.round(rk):''}</span><button class="who" data-act="info" data-id="${esc(p.id)}">${chip(p)}<b>${esc(p.n)}</b>${c.same.length?`<span class="tag" aria-label="${esc(p.t)}, same team as ${c.same.length} of your picks">${esc(p.t)}${c.same.length>1?' ×'+c.same.length:''}</span>`:`<span class="tm3">${esc(p.t)}</span>`}${c.opp.length?`<span class="tag w" aria-label="plays ${esc(c.v)} in Week 17, ${c.opp.length} of your picks">v ${esc(c.v)}${c.opp.length>1?' ×'+c.opp.length:''}</span>`:''}</button>${aimDot(aim(p.id,on[p.id]?.size||0,tot))}${w&&w.n>1?`<span class="pct">${pc(w.k,w.n)}%</span>`:''}<button class="go add1" data-act="pick" data-id="${esc(p.id)}" aria-label="Draft ${esc(p.n)}"${full?' disabled style="opacity:.35"':''}>Draft</button></div>`};
   const L=$('list'),from=L.scrollTop;
   L.innerHTML=(scan?`<div class="row" style="margin-block:4px 8px"><h3 class="grow">On your screen: ${pool.length}</h3><button data-act="unscan">Full list</button></div>${(pool.length||scan.ros&&scan.lost.length)&&!full?`<button class="${scan.avail?'':'go'}" style="width:100%;margin-bottom:8px" data-act="addall">${scan.ros?'This is my roster, add '+(pool.length+scan.lost.length):'These are my picks, add '+pool.length}</button>`:''}${pool.some(p=>scan.unsure.has(p.id))?'<p class="small dim" style="margin-bottom:8px">Two players share a name here. Tap Draft on the right one.</p>':''}${scan.miss.length?`<p class="small dim" style="margin-bottom:8px">Not on your player list: ${esc(scan.miss.join(', '))}${scan.ros?' (will be added too)':''}</p>`:''}`:'')+
    pool.map((p,i)=>(i===at?mark:'')+row(p)).join('')+(at===pool.length&&at>0?mark:'')+
@@ -708,15 +714,17 @@ const newsCard=id=>{const l=(feed||[]).filter(x=>x.id===id);return l.length?`<di
 function adpMoves(A,B){return Object.values(H.pl).filter(p=>p.v.has(B)).map(p=>{const a=p.v.get(A),b=p.v.get(B);return{p:byId[p.id]||p,a,b,d:a==null?null:Math.round((a-b)*10)/10}})}
 const move=d=>d==null?'New':d>0?`<span class="up">▲ ${d.toFixed(1)}</span>`:d<0?`<span class="red">▼ ${(-d).toFixed(1)}</span>`:'<span class="dim">0</span>';
 const span=d=>d===7?'1 week':d%7===0&&d>7?d/7+' weeks':d+(d===1?' day':' days');
+/* the two dates being compared: the range picked on the ADP tab, also used in the draft list */
+function adpSpan(){const days=cfg().days,T=H.times;let R=ui.adR??0,B=T.at(-1),A;if(R!=='c'&&!(R<days.length))R=0;
+  if(R==='c'){if(T.includes(ui.adB))B=ui.adB;A=T.includes(ui.adA)?ui.adA:T[0];if(A>B)[A,B]=[B,A]}else A=snapBack(days[R]);
+  return{R,A,B}}
 function adp(){const days=cfg().days,T=H?.times||[];$('adFind').hidden=T.length<1;
   if(!H){$('adSub').textContent='';$('adList').innerHTML=`<div class="empty"><p class="dim">No ADP history yet. ${onPages?`DraftKings ADP comes from ${adpFrom}, checked once a day. It starts here when they post numbers for the new season.`:'Once a daily adp.csv is in your repository, it loads here by itself.'} You can also load a file in Setup.</p><button data-act="adsample">Load sample ADP to try it</button></div>`;return}
-  let R=ui.adR??0;if(R!=='c'&&!(R<days.length))R=0;const S=ui.adS||'big';$('adS').value=S;
+  const{R,A,B}=adpSpan(),S=ui.adS||'big';$('adS').value=S;
   $('adR').innerHTML=[...days.map((d,i)=>[i,span(d)]),['c','Custom']].map(([v,l])=>`<button data-act="adr" data-v="${v}" aria-pressed="${v===R}" style="padding-inline:2px">${l}</button>`).join('');
   $('adPos').innerHTML=['All',...POS].map(p=>`<button data-act="adpos" data-v="${p}" aria-pressed="${p===adPos}">${p}</button>`).join('');
-  let B=T.at(-1),A;$('adC').hidden=R!=='c';
-  if(R==='c'){if(T.includes(ui.adB))B=ui.adB;A=T.includes(ui.adA)?ui.adA:T[0];if(A>B)[A,B]=[B,A];
-    const o=x=>T.slice().reverse().map(t=>`<option value="${t}"${t===x?' selected':''}>${fmtDay(t)}</option>`).join('');setHtml($('adA'),o(A));setHtml($('adB'),o(B));$('adA').value=A;$('adB').value=B}
-  else A=snapBack(days[R]);
+  $('adC').hidden=R!=='c';
+  if(R==='c'){const o=x=>T.slice().reverse().map(t=>`<option value="${t}"${t===x?' selected':''}>${fmtDay(t)}</option>`).join('');setHtml($('adA'),o(A));setHtml($('adB'),o(B));$('adA').value=A;$('adB').value=B}
   const old=Math.floor((Date.now()-T.at(-1))/DAY),q=slug($('adQ').value.trim()).replace(/-/g,' ');
   $('adSub').innerHTML=(H.sample?'<b>Sample data, not real ADP.</b> ':'')+(A&&A!==B?`${fmtDay(A)} to ${fmtDay(B)}. ▲ means he is going earlier.`:'')+(!H.sample&&old>1?` Last updated ${old} days ago.`:'')+(remote?` DraftKings ADP from ${adpFrom}.`:'');
   if(!A||A===B){$('adList').innerHTML=`<div class="empty"><p class="dim">${R==='c'?'Choose two different dates.':`Not enough history for ${span(days[R])} yet. ADP starts ${fmtDay(T[0])}${T.length>1?' and runs to '+fmtDay(B):''}.`}</p></div>`;if(S!=='adp'||R==='c')return}
