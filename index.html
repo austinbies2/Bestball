@@ -456,7 +456,7 @@ Christian Kirk|WR|SF
 {
 const $=i=>document.getElementById(i), esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const LS={get(k,d){try{return JSON.parse(localStorage.getItem('bb-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('bb-'+k,JSON.stringify(v));LS.ok=true}catch{LS.ok=false}},ok:true};
-const VER='16f8b32d96';
+const VER='6eb6a94cfa';
 const POS=['QB','RB','WR','TE'];
 const slug=n=>n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[.'’]/g,'').replace(/\s+(jr|sr|ii|iii|iv|v)$/,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const last=n=>n.replace(/\s+(Jr\.?|Sr\.?|II|III|IV)$/,'').split(' ').slice(1).join(' ')||n;
@@ -918,7 +918,7 @@ addEventListener('storage',latest);document.addEventListener('visibilitychange',
 const FBV='https://www.gstatic.com/firebasejs/13.5.1/firebase-',FBC={apiKey:'AIzaSyCIg6mA0NPnFFGpsWHPcqlzaFBmbyO2Smg',authDomain:'bestball-wingman.firebaseapp.com',projectId:'bestball-wingman',messagingSenderId:'729160468651',appId:'1:729160468651:web:fa32a8a495e22567770fee'}; // public by design: firestore.rules protects the data
 const COLS=['teams','meta','players','tours','targets'];
 let fb=null,fbWait=null,fbMsg='',me=null,ready=0,pushing=false,pushT,stops=[],links=null,invite='',join=null,joinCode='';
-const syncs=(k,v)=>COLS.includes(k.split('/')[0])&&k!=='meta/adp'&&!v?.sample; // sample teams stay on the device
+const syncs=k=>COLS.includes(k.split('/')[0])&&k!=='meta/adp';
 const first=n=>String(n||'').trim().split(/\s+/)[0].slice(0,20)||'Friend';
 /* called on every local change: when it changed, and that it still has to go online */
 function mark(k,v){if(!syncs(k,v))return;const ts=LS.get('ts',{}),d=LS.get('dirty',{});ts[k]=Math.max(Date.now(),(ts[k]||0)+1);d[k]=1;LS.set('ts',ts);LS.set('dirty',d);clearTimeout(pushT);pushT=setTimeout(push,700)}
@@ -1001,7 +1001,7 @@ function compare(){const l=(links||[]).find(x=>x.uid===ui.pal)||links?.[0],gate=
   watch(l);setHtml($('cmWho'),links.map(x=>`<option value="${esc(x.uid)}">${esc(x.name)}</option>`).join(''));$('cmWho').value=l.uid;$('cmWho').hidden=links.length<2;
   if(pal.err||!pal.teams||!pal.tours){$('cmSub').textContent=pal.err||'Loading '+l.name+'’s teams…';$('cmFind').hidden=true;$('cmList').innerHTML='';return}
   const{a,b,names,ht}=sides(),V=ui.cmV||'players',q=slug($('cmQ').value.trim()).replace(/-/g,' '),N=esc(pal.name);$('cmFind').hidden=false;
-  const cnt=s=>s.n+(s.n===1?' team':' teams')+(s.any?', '+usd(s.sum):'');$('cmSub').textContent=`${ui.mode==='real'?'Real':'Practice'} teams. You: ${cnt(a)}. ${pal.name}: ${cnt(b)}. 8/15% means 8% exposure with a 15% target.`;
+  const cnt=s=>s.n+(s.n===1?' team':' teams')+(s.any?', '+usd(s.sum):'');$('cmSub').textContent=`${ui.mode==='real'?'Real':'Practice'} teams. You: ${cnt(a)}. ${pal.name}: ${cnt(b)}. ${b.n||ui.cmT?'8/15% means 8% exposure with a 15% target.':pal.name+' has no '+(ui.mode==='real'?'real':'practice')+' teams saved online yet. Ask '+pal.name+' to open Wingman, refresh it and check that Setup says everything is saved online.'}`;
   setHtml($('cmT'),'<option value="">All tournaments</option>'+[...names].sort((x,y)=>x[1].localeCompare(y[1])).map(([k,n])=>`<option value="${esc(k)}">${esc(n)}</option>`).join(''));$('cmT').value=ui.cmT||'';
   setHtml($('cmS'),[['gap','Biggest gap'],['sum','Most combined'],['you','Most yours'],['him','Most '+pal.name],['lowU','You: below target'],['lowH',pal.name+': below target']].map(([v,t])=>`<option value="${v}">${esc(t)}</option>`).join(''));$('cmS').value=ui.cmS||'gap';$('cmS').hidden=V!=='players';
   $('cmV').innerHTML=[['players','Players'],['pairs','Pairs'],['teams',pal.name+'’s teams']].map(([v,t])=>`<button data-act="cmv" data-v="${v}" aria-pressed="${v===V}">${esc(t)}</button>`).join('');
