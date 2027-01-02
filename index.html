@@ -581,8 +581,14 @@ function judge(on,c,picks,s){ // how often c is already on teams with each held 
 const TA={JAC:'JAX',LA:'LAR',WSH:'WAS',ARZ:'ARI',BLT:'BAL',CLV:'CLE',HST:'HOU'},tm=t=>TA[t]||t;
 const near=(a,b)=>{if(a===b)return true;if(a.length<5||Math.abs(a.length-b.length)>1)return false; // one wrong, missing or extra letter
   let i=0;while(a[i]===b[i]&&i<a.length)i++;let j=0;while(j<Math.min(a.length,b.length)-i&&a[a.length-1-j]===b[b.length-1-j])j++;return Math.max(a.length,b.length)-i-j<=1};
-function readScreen(text){const ls=text.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),found=[],miss=[],lost=[],unsure=new Set,seen=new Set;
+/* iPhone text can arrive with a whole row, or the whole screen, on one line: if nothing was read, start a new line at every name */
+function readScreen(text){const a=readLines(text);if(a.found.length||a.lost.length)return a;
+  let t=text.replace(/(^|[^A-Za-z.'’])(?=[A-Z]\s?\.\s?[A-Z][a-z'’])/g,'$1\n');
+  const flat=' '+t.toLowerCase()+' ';for(const p of players)if(flat.includes(p.n.toLowerCase()))t=t.replace(new RegExp('\\b'+p.n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'ig'),'\n$& '+p.p+'\n');
+  return{...readLines(t),ros:a.ros,avail:a.avail}}
+function readLines(text){const ls=text.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),found=[],miss=[],lost=[],unsure=new Set,seen=new Set;
   const nameOf=l=>{const c=l.replace(/[‘’`]/g,"'").replace(/^[^A-Za-z]+/,'').replace(/\s+\(?(QB|RB|WR|TE)\b.*$/,'').replace(/\s+\d.*$/,'').replace(/\s+(Q|O|D|P|IR|PUP|SUSP?|NFI|NA)$/,'').trim();
+    if(/^[A-Z]\.\s?[A-Z]\./.test(c)&&byId[slug(c)])return{full:byId[slug(c)],raw:c}; // A.J., D.K.
     const m=/^([A-Z])\s*[.,]\s*([A-Z][A-Za-z'. -]{1,24})$/.exec(c);if(m)return{i:m[1].toLowerCase(),l:slug('x '+m[2]).slice(2),raw:c};
     const p=byId[slug(c)];return p?{full:p,raw:c}:null};
   ls.forEach((l,i)=>{const a=nameOf(l);if(!a)return;let near3=l;for(let j=i+1;j<Math.min(ls.length,i+7)&&!nameOf(ls[j]);j++)near3+=' '+ls[j];
@@ -605,9 +611,15 @@ function addScan(auto){const t=cur(),have=new Set(t.picks.map(p=>p.id)),room=cfg
   saveTeam({...t,picks:[...t.picks,...add]});loadPlayers();const old=scan,ros=scan.ros;if(!ask){scan=null;if(ros)ui.tab='roster'}
   toast(add.length+(add.length===1?' pick':' picks')+' added',()=>{const c=cur(),x=new Set(add.map(p=>p.id));if(c&&c.id===t.id)saveTeam({...c,picks:c.picks.filter(p=>!x.has(p.id))});if(!auto){scan=old;ui.tab='draft'}})}
 let scan=null;
-function takeScan(){const m=/^#scan=(.*)$/s.exec(location.hash);if(!m)return;let t=m[1];try{t=decodeURIComponent(t.replace(/\+/g,' '))}catch{}
+function scanHelp(){const t=scan.text||'';
+  const why=!t?'The shortcut opened this page but sent no text. In the shortcut, check that Extract Text uses the Screenshot, URL Encode uses the Text from Image, and the address ends with the URL Encoded Text bubble right after #scan=.'
+    :/^\W*(url ?encoded ?text|text from image|encoded text|text|screenshot)\W*$/i.test(t)?'The shortcut sent the words below instead of the screen. In the address, delete those words and insert the URL Encoded Text bubble from the bar above the keyboard.'
+    :/shortcuts|take screenshot|extract text|back tap/i.test(t)?'The screenshot looks like it was taken in the Shortcuts or Settings app. Run it while DraftKings is showing your roster.'
+    :'The shortcut works, but no player names were in the text it read. Run it while your DraftKings roster or player list is showing.';
+  return esc(why)+(t?`</p><p class="small dim" style="margin-top:14px;text-align:left">What it read:</p><p class="small" style="text-align:left;white-space:pre-wrap;overflow-wrap:anywhere">${esc(t.slice(0,600))}${t.length>600?'…':''}`:'')}
+function takeScan(){const m=/^#scan=(.*)$/s.exec(location.hash);if(!m)return;let t=m[1];try{t=decodeURIComponent(t.replace(/\+/g,' '));if(/%(0A|20)/i.test(t))t=decodeURIComponent(t)}catch{}
   try{history.replaceState(null,'',location.pathname+location.search)}catch{}
-  scan=readScreen(t);ui.tab='draft';filt='All';$('q').value='';if($('dlg').open)$('dlg').close();
+  scan=readScreen(t);scan.text=t.trim();ui.tab='draft';filt='All';$('q').value='';if($('dlg').open)$('dlg').close();
   if(!cur()){const o=teams().filter(x=>!x.done);if(o.length)ui.cur=o[0].id}
   // a player can only be on one roster per draft, so any overlap means this is your own team
   const c=cur();if(c&&scan.ros&&scan.found.some(i=>c.picks.some(p=>p.id===i)))addScan(true);
@@ -659,7 +671,7 @@ function draft(){const t=cur(),s=cfg(),openD=teams().filter(x=>!x.done);$('dLive
   const L=$('list'),from=L.scrollTop;
   L.innerHTML=(scan?`<div class="row" style="margin-block:4px 8px"><h3 class="grow">On your screen: ${pool.length}</h3><button data-act="unscan">Full list</button></div>${(pool.length||scan.ros&&scan.lost.length)&&!full?`<button class="${scan.avail?'':'go'}" style="width:100%;margin-bottom:8px" data-act="addall">${scan.ros?'This is my roster, add '+(pool.length+scan.lost.length):'These are my picks, add '+pool.length}</button>`:''}${pool.some(p=>scan.unsure.has(p.id))?'<p class="small dim" style="margin-bottom:8px">Two players share a name here. Tap Draft on the right one.</p>':''}${scan.miss.length?`<p class="small dim" style="margin-bottom:8px">Not on your player list: ${esc(scan.miss.join(', '))}${scan.ros?' (will be added too)':''}</p>`:''}`:'')+
    pool.map((p,i)=>(i===at?mark:'')+row(p)).join('')+(at===pool.length&&at>0?mark:'')+
-   (pool.length?'':'<div class="empty"><p>'+(scan?scan.found.length?'Everyone on that screen is already on this team.':'No player names could be read from that screen. Check that the list of players was showing.':'No player matches. You can add one in Setup.')+'</p></div>');
+   (pool.length?'':'<div class="empty"><p>'+(scan?scan.found.length?'Everyone on that screen is already on this team.':scanHelp():'No player matches. You can add one in Setup.')+'</p></div>');
   if(jump){const m=$('mark'),to=m?Math.max(0,m.offsetTop-L.offsetTop-L.clientHeight/2+13):0,glide=jump==='glide'&&!matchMedia('(prefers-reduced-motion:reduce)').matches;
     L.scrollTop=glide?from:to;if(glide)L.scrollTo({top:to,behavior:'smooth'});
     jump=''}}
