@@ -7,7 +7,7 @@ service cloud.firestore {
     function linked(uid) { return exists(/databases/$(db)/documents/links/$(pair(uid, me()))); }
 
     match /users/{uid}/{col}/{id} {
-      allow read: if signedIn() && (me() == uid || (col in ['teams', 'tours'] && linked(uid)));
+      allow read: if signedIn() && (me() == uid || (col in ['teams', 'tours', 'targets'] && linked(uid)));
       allow create, update: if signedIn() && me() == uid
         && col in ['teams', 'meta', 'players', 'tours', 'targets']
         && request.resource.data.keys().hasOnly(['j', 'u', 'x'])

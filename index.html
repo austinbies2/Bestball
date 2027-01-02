@@ -114,7 +114,7 @@ section{padding-block:14px 28px}
 #exList .pr{padding:6px 0;line-height:1.3}#exList .bar{height:6px;margin-top:4px}
 .seg2{display:flex;flex:none;gap:4px}.seg2 button{min-height:36px;padding:0 12px}.seg2 [aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
 .gate{display:grid;gap:10px;margin-top:8px}.gate>button{justify-self:start}.jn{border:1px solid var(--line);border-radius:8px;padding:12px;display:grid;gap:8px}.code{font:700 26px/1 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:1px}
-.cl{display:grid;grid-template-columns:64px 1fr 42px 74px;gap:8px;align-items:center;font-size:14px}.cl>*{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cl b,.cl .dim{text-align:right;font-variant-numeric:tabular-nums}.cl .bar{margin:0!important;height:8px!important}.bar i.you{background:var(--wk)}.bar i.him{background:var(--same)}.small.you{color:var(--wk)}.small.him{color:var(--same)}
+.cl{display:grid;grid-template-columns:56px 1fr 64px 62px;gap:8px;align-items:center;font-size:14px}.cl>*{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cl b,.cl .dim{text-align:right;font-variant-numeric:tabular-nums}.cl .bar{margin:0!important;height:8px!important}.bar i.you{background:var(--wk)}.bar i.him{background:var(--same)}.small.you{color:var(--wk)}.small.him{color:var(--same)}
 #cmList .pr{padding:8px 0;line-height:1.4}#cmFind{padding-block:10px;border-bottom:1px solid var(--line)}#upd{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(70px + env(safe-area-inset-bottom));z-index:9;box-shadow:0 2px 12px #0006;white-space:nowrap}
 #exFind{position:sticky;top:0;z-index:2;background:var(--bg);padding-block:10px;border-bottom:1px solid var(--line)}
 </style>
@@ -456,7 +456,7 @@ Christian Kirk|WR|SF
 {
 const $=i=>document.getElementById(i), esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const LS={get(k,d){try{return JSON.parse(localStorage.getItem('bb-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('bb-'+k,JSON.stringify(v));LS.ok=true}catch{LS.ok=false}},ok:true};
-const VER='76ddce6a49';
+const VER='16f8b32d96';
 const POS=['QB','RB','WR','TE'];
 const slug=n=>n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[.'’]/g,'').replace(/\s+(jr|sr|ii|iii|iv|v)$/,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const last=n=>n.replace(/\s+(Jr\.?|Sr\.?|II|III|IV)$/,'').split(' ').slice(1).join(' ')||n;
@@ -969,10 +969,10 @@ async function acceptJoin(){const j=join,m=[me.uid,j.uid].sort(),b=fb.writeBatch
   try{await b.commit();toast('You and '+j.name+' are connected')}catch(e){toast(links?.some(l=>l.uid===j.uid)?'You two are already connected':'That code has expired. Ask for a new one')}join=null;redraw()}
 const waiting=()=>Object.keys(LS.get('dirty',{})).filter(k=>syncs(k,docs[k])).length;
 function acct(){const msg=fbMsg?`<p class="small" style="color:var(--red)">${esc(fbMsg)}</p>`:'';
-  if(!me)return`<p class="dim">Sign in to keep your teams backed up online and compare exposures with a friend. Only people you connect with can see your teams.</p>${joinCode?'<p>Sign in first, then you can accept the invite.</p>':''}${msg}<button class="go" data-act="fbin"${!fb&&!fbMsg?' disabled':''}>${fb||fbMsg?'Sign in with Google':'Loading…'}</button>`;
+  if(!me)return`<p class="dim">Sign in to keep your teams backed up online and compare exposures with a friend. Only people you connect with can see your teams and targets.</p>${joinCode?'<p>Sign in first, then you can accept the invite.</p>':''}${msg}<button class="go" data-act="fbin"${!fb&&!fbMsg?' disabled':''}>${fb||fbMsg?'Sign in with Google':'Loading…'}</button>`;
   const w=waiting();
   return`<p class="dim">Signed in as ${esc(me.email||me.displayName||'')}. ${ready<COLS.length?'Loading your teams…':w?w+(w===1?' change is':' changes are')+' waiting to save online.':'Everything is saved online.'}</p>${msg}
-  ${join?`<div class="jn"><p><b>${esc(join.name)}</b> wants to connect. You will each be able to see the other's teams, buy-ins and exposures, but not change them.</p><div class="row"><button class="go" data-act="fbyes">Accept</button><button data-act="fbno">Not now</button></div></div>`:''}
+  ${join?`<div class="jn"><p><b>${esc(join.name)}</b> wants to connect. You will each be able to see the other's teams, buy-ins, exposures and targets, but not change them.</p><div class="row"><button class="go" data-act="fbyes">Accept</button><button data-act="fbno">Not now</button></div></div>`:''}
   ${(links||[]).map(l=>`<div class="row"><span class="grow">Connected with <b>${esc(l.name)}</b></span><button class="bad" data-act="fbcut" data-id="${esc(l.id)}">Disconnect</button></div>`).join('')}
   ${invite?`<div class="jn"><p>Send this to your friend. It works once and expires in 7 days.</p><p class="code">${showCode(invite)}</p><button class="go" data-act="fbshare">Share invite link</button></div>`:`<div class="row"><button data-act="fbinv">${links?.length?'Invite someone else':'Invite a friend'}</button></div>`}
   <div class="row"><input id="joinC" class="grow" placeholder="Got a code? Enter it" aria-label="Invite code" autocapitalize="characters" autocomplete="off" autocorrect="off" maxlength="16"><button data-act="fbjoin">Check</button></div>
@@ -981,10 +981,10 @@ function acct(){const msg=fbMsg?`<p class="small" style="color:var(--red)">${esc
 /* ---------- compare with a friend ---------- */
 let pal=null,cmpPos='All';
 function unwatch(){pal?.stop.forEach(f=>f());pal=null}
-function watch(l){if(pal?.uid===l.uid)return;unwatch();const p=pal={uid:l.uid,name:l.name,teams:null,tours:null,err:'',stop:[]};
-  for(const c of['teams','tours'])p.stop.push(fb.onSnapshot(fb.collection(fb.db,'users',l.uid,c),s=>{if(s.metadata.fromCache&&!s.size)return;const o={};s.forEach(d=>{const x=d.data();if(x.x)return;try{const v=JSON.parse(x.j);if(v&&typeof v==='object')o[d.id]=v}catch{}});
-    p[c]=c==='tours'?o:Object.entries(o).filter(([,t])=>Array.isArray(t.picks)).map(([id,t])=>({id,name:String(t.name||'Team'),at:+t.at||0,practice:!!t.practice,tour:typeof t.tour==='string'?t.tour:'',picks:t.picks.filter(x=>x&&typeof x.id==='string'&&typeof x.n==='string'&&POS.includes(x.p)).map(x=>({id:x.id,n:x.n,p:x.p,t:String(x.t||'')}))}));
-    if(pal===p)redraw()},()=>{p.err='Could not load these teams.';if(pal===p)redraw()}))}
+function watch(l){if(pal?.uid===l.uid)return;unwatch();const p=pal={uid:l.uid,name:l.name,teams:null,tours:null,targets:{},err:'',stop:[]};
+  for(const c of['teams','tours','targets'])p.stop.push(fb.onSnapshot(fb.collection(fb.db,'users',l.uid,c),s=>{if(s.metadata.fromCache&&!s.size)return;const o={};s.forEach(d=>{const x=d.data();if(x.x)return;try{const v=JSON.parse(x.j);if(v&&typeof v==='object')o[d.id]=v}catch{}});
+    p[c]=c==='targets'?Object.fromEntries(Object.entries(o).filter(([,v])=>v.t>=0&&v.t<=100).map(([i,v])=>[i,+v.t])):c==='tours'?o:Object.entries(o).filter(([,t])=>Array.isArray(t.picks)).map(([id,t])=>({id,name:String(t.name||'Team'),at:+t.at||0,practice:!!t.practice,tour:typeof t.tour==='string'?t.tour:'',picks:t.picks.filter(x=>x&&typeof x.id==='string'&&typeof x.n==='string'&&POS.includes(x.p)).map(x=>({id:x.id,n:x.n,p:x.p,t:String(x.t||'')}))}));
+    if(pal===p)redraw()},()=>{if(c==='targets')return;p.err='Could not load these teams.';if(pal===p)redraw()}))}
 /* one side of the comparison: teams, dollars, and how often each player shows up */
 function side(ts,tourOf){const on={},who={};let sum=0,any=false;for(const t of ts){const f=tourOf(t.tour)?.fee,fee=typeof f==='number'&&f>=0?f:null;if(fee!=null){sum+=fee;any=true}
     for(const p of t.picks){const o=on[p.id]??={s:new Set,m:0};if(!o.s.has(t.id)){o.s.add(t.id);o.m+=fee||0}who[p.id]??=p}}
@@ -992,24 +992,27 @@ function side(ts,tourOf){const on={},who={};let sum=0,any=false;for(const t of t
 function sides(){const nm=t=>String(t?.name||'').trim(),low=s=>s.toLowerCase(),mt=i=>i?docs['tours/'+i]:null,ht=i=>i?pal.tours[i]:null,f=ui.cmT||'';
   const mine=teams(),his=pal.teams.filter(t=>t.practice===(ui.mode!=='real')),names=new Map;for(const n of[...mine.map(t=>nm(mt(t.tour))),...his.map(t=>nm(ht(t.tour)))])if(n&&!names.has(low(n)))names.set(low(n),n);
   if(f&&!names.has(f))ui.cmT='';const g=ui.cmT||'',ok=o=>t=>!g||low(nm(o(t.tour)))===g;
-  return{a:side(mine.filter(ok(mt)),mt),b:side(his.filter(ok(ht)),ht),names,ht}}
+  return{a:{...side(mine.filter(ok(mt)),mt),tg:target},b:{...side(his.filter(ok(ht)),ht),tg:i=>pal.targets[i]},names,ht}}
+/* target against what is on teams: same rule as the Mine page, on target means to the nearest whole team */
+const goal=(s,i)=>{const t=s.tg(i);if(t==null||!s.n)return null;const k=s.on[i]?.s.size||0,g=Math.round(t/100*s.n)-k;return{t,g,off:Math.abs(k/s.n*100-t),s:g>0?'low':g<0?'high':'on'}};
+const short=(s,i)=>{const a=goal(s,i);return a?.s==='low'?a.off:-1};
 const sh=(s,i)=>s.n?(s.on[i]?.s.size||0)/s.n*100:0;
 function compare(){const l=(links||[]).find(x=>x.uid===ui.pal)||links?.[0],gate=!me||!l;$('cmGate').hidden=!gate&&!join;$('cmBody').hidden=gate;if(gate||join)setHtml($('cmGate'),acct());if(gate)return;
   watch(l);setHtml($('cmWho'),links.map(x=>`<option value="${esc(x.uid)}">${esc(x.name)}</option>`).join(''));$('cmWho').value=l.uid;$('cmWho').hidden=links.length<2;
   if(pal.err||!pal.teams||!pal.tours){$('cmSub').textContent=pal.err||'Loading '+l.name+'’s teams…';$('cmFind').hidden=true;$('cmList').innerHTML='';return}
   const{a,b,names,ht}=sides(),V=ui.cmV||'players',q=slug($('cmQ').value.trim()).replace(/-/g,' '),N=esc(pal.name);$('cmFind').hidden=false;
-  const cnt=s=>s.n+(s.n===1?' team':' teams')+(s.any?', '+usd(s.sum):'');$('cmSub').textContent=`${ui.mode==='real'?'Real':'Practice'} teams. You: ${cnt(a)}. ${pal.name}: ${cnt(b)}.`;
+  const cnt=s=>s.n+(s.n===1?' team':' teams')+(s.any?', '+usd(s.sum):'');$('cmSub').textContent=`${ui.mode==='real'?'Real':'Practice'} teams. You: ${cnt(a)}. ${pal.name}: ${cnt(b)}. 8/15% means 8% exposure with a 15% target.`;
   setHtml($('cmT'),'<option value="">All tournaments</option>'+[...names].sort((x,y)=>x[1].localeCompare(y[1])).map(([k,n])=>`<option value="${esc(k)}">${esc(n)}</option>`).join(''));$('cmT').value=ui.cmT||'';
-  setHtml($('cmS'),[['gap','Biggest gap'],['sum','Most combined'],['you','Most yours'],['him','Most '+pal.name]].map(([v,t])=>`<option value="${v}">${esc(t)}</option>`).join(''));$('cmS').value=ui.cmS||'gap';$('cmS').hidden=V!=='players';
+  setHtml($('cmS'),[['gap','Biggest gap'],['sum','Most combined'],['you','Most yours'],['him','Most '+pal.name],['lowU','You: below target'],['lowH',pal.name+': below target']].map(([v,t])=>`<option value="${v}">${esc(t)}</option>`).join(''));$('cmS').value=ui.cmS||'gap';$('cmS').hidden=V!=='players';
   $('cmV').innerHTML=[['players','Players'],['pairs','Pairs'],['teams',pal.name+'’s teams']].map(([v,t])=>`<button data-act="cmv" data-v="${v}" aria-pressed="${v===V}">${esc(t)}</button>`).join('');
   $('cmPos').hidden=V!=='players';$('cmPos').innerHTML=['All',...POS].map(p=>`<button data-act="cmpos" data-v="${p}" aria-pressed="${p===cmpPos}">${p}</button>`).join('');
   const P=i=>byId[i]||a.who[i]||b.who[i],none='<div class="empty"><p>';
-  const line=(w,s,i,c)=>{const k=s.on[i]?.s.size||0,v=Math.round(sh(s,i));return`<span class="cl"><span>${w}</span><span class="bar"><i class="${c}" style="width:${v}%"></i></span><b>${v}%</b><span class="dim">${s.any&&k?usd(s.on[i].m):k+' of '+s.n}</span></span>`};
+  const line=(w,s,i,c)=>{const k=s.on[i]?.s.size||0,v=Math.round(sh(s,i));return`<span class="cl"><span>${w}</span><span class="bar"><i class="${c}" style="width:${v}%"></i>${s.tg(i)!=null?`<u style="left:${Math.min(s.tg(i),99.5)}%"></u>`:''}</span><b${aimCol(goal(s,i))}>${v}${s.tg(i)!=null?'/'+s.tg(i):''}%</b><span class="dim">${s.any&&k?usd(s.on[i].m):k+' of '+s.n}</span></span>`};
   if(!b.n&&!a.n){$('cmList').innerHTML=none+`Neither of you has ${ui.mode==='real'?'real':'practice'} teams here yet.</p></div>`;return}
-  if(V==='players'){const S=ui.cmS||'gap',T=a.n+b.n,val={gap:i=>Math.abs(sh(a,i)-sh(b,i)),sum:i=>((a.on[i]?.s.size||0)+(b.on[i]?.s.size||0))/T*100,you:i=>sh(a,i),him:i=>sh(b,i)}[S];
-    const ids=[...new Set([...Object.keys(a.on),...Object.keys(b.on)])].filter(i=>(cmpPos==='All'||P(i).p===cmpPos)&&has(P(i),q)).map(i=>[i,val(i)]).sort((x,y)=>y[1]-x[1]||P(x[0]).n.localeCompare(P(y[0]).n));
+  if(V==='players'){const S=ui.cmS||'gap',T=a.n+b.n,val={gap:i=>Math.abs(sh(a,i)-sh(b,i)),sum:i=>((a.on[i]?.s.size||0)+(b.on[i]?.s.size||0))/T*100,you:i=>sh(a,i),him:i=>sh(b,i),lowU:i=>short(a,i),lowH:i=>short(b,i)}[S];
+    const low=S==='lowU'||S==='lowH',ids=[...new Set([...Object.keys(a.on),...Object.keys(b.on),...Object.keys(docs).filter(k=>k.startsWith('targets/')).map(k=>k.slice(8)),...Object.keys(pal.targets)])].filter(i=>P(i)&&(cmpPos==='All'||P(i).p===cmpPos)&&has(P(i),q)).map(i=>[i,val(i)]).filter(x=>!low||x[1]>=0).sort((x,y)=>y[1]-x[1]||P(x[0]).n.localeCompare(P(y[0]).n));
     $('cmList').innerHTML=ids.map(([i])=>{const p=P(i),d=Math.round(sh(a,i))-Math.round(sh(b,i)),c=Math.round(((a.on[i]?.s.size||0)+(b.on[i]?.s.size||0))/T*100);
-      return`<button class="pr" data-act="info" data-id="${esc(i)}"><span class="row"><span>${chip(p)} <b>${esc(p.n)}</b> <span class="small dim">${esc(p.t)}</span></span><span class="small ${S==='sum'||!d?'dim':d>0?'you':'him'}" style="flex:none;font-weight:600">${S==='sum'?c+'% combined':d?(d>0?'You':N)+' +'+Math.abs(d):'Even'}</span></span>${line('You',a,i,'you')}${line(N,b,i,'him')}</button>`}).join('')||none+'No player matches.</p></div>';return}
+      return`<button class="pr" data-act="info" data-id="${esc(i)}"><span class="row"><span>${chip(p)} <b>${esc(p.n)}</b> <span class="small dim">${esc(p.t)}</span></span><span class="small ${S==='sum'||!d?'dim':d>0?'you':'him'}" style="flex:none;font-weight:600">${S==='sum'?c+'% combined':d?(d>0?'You':N)+' +'+Math.abs(d):'Even'}</span></span>${line('You',a,i,'you')}${line(N,b,i,'him')}</button>`}).join('')||none+(low&&!q?(S==='lowU'?'You are':N+' is')+' not below target on anyone here.':'No player matches.')+'</p></div>';return}
   if(V==='pairs'){const count=s=>{const m=new Map;for(const t of s.ts){const x=[...new Set(t.picks.map(p=>p.id))].sort();for(let i=0;i<x.length;i++)for(let j=i+1;j<x.length;j++){const k=x[i]+'|'+x[j];m.set(k,(m.get(k)||0)+1)}}return m};
     const A=count(a),B=count(b),o=wk17().o,rows=[];for(const[k,x]of A){const y=B.get(k);if(!y)continue;const[i,j]=k.split('|').map(P);if(q&&!has(i,q)&&!has(j,q))continue;rows.push({i,j,x,y,v:Math.min(x/a.n,y/b.n),z:x/a.n+y/b.n})}
     rows.sort((x,y)=>y.v-x.v||y.z-x.z);$('cmList').innerHTML=(rows.length?'<p class="small dim" style="padding-top:8px">Pairs that are on teams for both of you, heaviest first.</p>':'')+rows.slice(0,60).map(r=>`<div class="pr"><span class="row"><span class="pn">${chip(r.i)} ${esc(r.i.n)} <span class="dim">+</span> ${chip(r.j)} ${esc(r.j.n)} ${bond(r.i,r.j,o)}</span></span><span class="small dim">You ${r.x} of ${a.n} (${pc(r.x,a.n)}%), ${N} ${r.y} of ${b.n} (${pc(r.y,b.n)}%)</span></div>`).join('')||none+'No pair is on teams for both of you yet.</p></div>';return}
@@ -1017,9 +1020,9 @@ function compare(){const l=(links||[]).find(x=>x.uid===ui.pal)||links?.[0],gate=
   $('cmList').innerHTML=b.ts.filter(t=>!q||t.picks.some(p=>has(p,q))||t.name.toLowerCase().includes(q)).sort((x,y)=>y.at-x.at).map(t=>{let m=0,mi=-1;const x=new Set(t.picks.map(p=>p.id));ms.forEach((s,i)=>{const k=both(x,s);if(k>m){m=k;mi=i}});const tr=ht(t.tour),f=tr?.fee;
     return`<div class="tm"><h3>${esc(t.name)}</h3><span class="small dim">${tr?esc(String(tr.name||''))+(typeof f==='number'?', '+usd(f):'')+'. ':''}${t.picks.length} players${mi>=0?`. Closest to your ${esc(a.ts[mi].name)}, ${m} shared`:''}</span><div class="mini">${POS.flatMap(s=>t.picks.filter(p=>p.p===s)).map(p=>`<span class="st ${p.p}">${esc(last(p.n))}</span>`).join('')}</div></div>`}).join('')||none+N+' has no teams to show.</p></div>'}
 /* the player sheet while comparing: his pairings on both sides */
-function cmpCard(id){if(ui.tab!=='pairs'||!ui.cmp||!pal?.teams||!pal.tours)return'';const{a,b}=sides(),x=a.on[id]?.s||new Set,y=b.on[id]?.s||new Set,N=esc(pal.name);if(!y.size)return`<div class="blk"><h3>Compared with ${N}</h3><p class="dim" style="margin-top:6px">${N} does not have him on any team.</p></div>`;
+function cmpCard(id){if(ui.tab!=='pairs'||!ui.cmp||!pal?.teams||!pal.tours)return'';const{a,b}=sides(),x=a.on[id]?.s||new Set,y=b.on[id]?.s||new Set,N=esc(pal.name);if(!y.size)return`<div class="blk"><h3>Compared with ${N}</h3><p class="dim" style="margin-top:6px">${N} does not have him on any team${b.tg(id)!=null?', but has a '+b.tg(id)+'% target':''}.</p></div>`;
   const P=i=>byId[i]||a.who[i]||b.who[i],r=[...new Set([...Object.keys(a.on),...Object.keys(b.on)])].filter(i=>i!==id).map(i=>({p:P(i),u:both(x,a.on[i]?.s),h:both(y,b.on[i]?.s)})).filter(o=>o.h).sort((m,n)=>n.h-m.h||n.u-m.u);
-  return`<div class="blk"><h3>Compared with ${N}</h3><p class="dim" style="margin:6px 0">You have him on ${x.size} of ${a.n} teams, ${N} on ${y.size} of ${b.n}. ${N} pairs him most with:</p>${r.slice(0,10).map(o=>`<div class="pr"><span class="row"><span class="pn">${chip(o.p)} ${esc(o.p.n)}</span><span class="small">${N} ${o.h} of ${y.size}, you ${o.u} of ${x.size}</span></span></div>`).join('')}</div>`}
+  return`<div class="blk"><h3>Compared with ${N}</h3><p class="dim" style="margin:6px 0">You have him on ${x.size} of ${a.n} teams, ${N} on ${y.size} of ${b.n}. ${goal(a,id)?'Your target is '+goal(a,id).t+'%. ':''}${goal(b,id)?N+'’s target is '+goal(b,id).t+'%. ':''}${N} pairs him most with:</p>${r.slice(0,10).map(o=>`<div class="pr"><span class="row"><span class="pn">${chip(o.p)} ${esc(o.p.n)}</span><span class="small">${N} ${o.h} of ${y.size}, you ${o.u} of ${x.size}</span></span></div>`).join('')}</div>`}
 Object.assign(act,{
  cmp(b){ui.cmp=b.dataset.v==='1';saveUi();if(ui.cmp)loadFb();top0()},
  cmv(b){ui.cmV=b.dataset.v;saveUi()},cmpos(b){cmpPos=b.dataset.v},
