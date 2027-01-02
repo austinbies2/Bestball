@@ -587,19 +587,19 @@ function readScreen(text){const a=readLines(text);if(a.found.length||a.lost.leng
   const flat=' '+t.toLowerCase()+' ';for(const p of players)if(flat.includes(p.n.toLowerCase()))t=t.replace(new RegExp('\\b'+p.n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'ig'),'\n$& '+p.p+'\n');
   return{...readLines(t),ros:a.ros,avail:a.avail}}
 function readLines(text){const ls=text.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),found=[],miss=[],lost=[],unsure=new Set,seen=new Set;
-  const nameOf=l=>{const c=l.replace(/[‘’`]/g,"'").replace(/^[^A-Za-z]+/,'').replace(/\s+\(?(QB|RB|WR|TE)\b.*$/,'').replace(/\s+\d.*$/,'').replace(/\s+(Q|O|D|P|IR|PUP|SUSP?|NFI|NA)$/,'').trim();
+  const nameOf=l=>{const c=l.replace(/[‘’`]/g,"'").replace(/^[^A-Za-z]+/,'').replace(/^.{0,12}?\b(QB|RB|WR|TE)\s+(?=[A-Z]\s?\.)/i,'').replace(/\s*\|.*$/,'').replace(/\bIl[Il]$|\bI?ll$/,'III').replace(/\s+\(?(QB|RB|WR|TE)\b.*$/,'').replace(/\s+\d.*$/,'').replace(/\s+(Q|O|D|P|IR|PUP|SUSP?|NFI|NA)$/,'').trim();
     if(/^[A-Z]\.\s?[A-Z]\./.test(c)&&byId[slug(c)])return{full:byId[slug(c)],raw:c}; // A.J., D.K.
     const m=/^([A-Z])\s*[.,]\s*([A-Z][A-Za-z'. -]{1,24})$/.exec(c);if(m)return{i:m[1].toLowerCase(),l:slug('x '+m[2]).slice(2),raw:c};
     const p=byId[slug(c)];return p?{full:p,raw:c}:null};
   ls.forEach((l,i)=>{const a=nameOf(l);if(!a)return;let near3=l;for(let j=i+1;j<Math.min(ls.length,i+7)&&!nameOf(ls[j]);j++)near3+=' '+ls[j];
-    const pos=(/\b(QB|RB|WR|TE)\b/.exec(near3)||[])[1],tms=(near3.replace(a.raw,'').match(/\b[A-Z]{2,3}\b/g)||[]).map(tm);
+    const own=/\b(QB|RB|WR|TE)\s+[A-Z]\s?\./i.exec(l),pos=own?own[1].toUpperCase():(/\b(QB|RB|WR|TE)\b/.exec(near3)||[])[1],tms=(near3.replace(a.raw,'').match(/\b[A-Z]{2,3}\b/g)||[]).map(tm);
     let c=a.full?[a.full]:players.filter(p=>p.n[0].toLowerCase()===a.i&&slug('x '+last(p.n)).slice(2)===a.l);
     if(!c.length)c=players.filter(p=>p.n[0].toLowerCase()===a.i&&near(slug('x '+last(p.n)).slice(2),a.l)&&(!pos||p.p===pos));
     if(!c.length&&pos&&a.l.length>3)c=players.filter(p=>p.n[0].toLowerCase()===a.i&&p.p===pos&&slug('x '+last(p.n)).slice(2).startsWith(a.l)); // name partly covered on screen
     if(pos&&c.some(p=>p.p===pos))c=c.filter(p=>p.p===pos);
     if(c.length>1&&c.some(p=>tms.includes(tm(p.t))))c=c.filter(p=>tms.includes(tm(p.t)));
     if(!c.length){if(pos){miss.push(a.raw);lost.push({n:a.raw,p:pos,t:tms.find(x=>NFL.has(x))||''})}}else for(const p of c){if(c.length>1)unsure.add(p.id);if(!seen.has(p.id)){seen.add(p.id);found.push(p.id)}}});
-  const ros=/\bPOS\b/.test(text)||(text.match(/\bBN\b/g)||[]).length>1; // the Rosters tab has a POS column and BN rows
+  const ros=/\bPOS\b/.test(text)||(text.match(/\bBN\b/g)||[]).length>1||(text.match(/\b(QB|RB|WR|TE) [A-Z]\. ?[A-Z].*\|/g)||[]).length>2; // the Rosters tab has a POS column and BN rows
   return{found,unsure,lost,ros,miss:[...new Set(miss)],avail:!ros&&/show drafted|\bADP\b/i.test(text)}}
 /* log everyone on the scanned screen to the current team */
 function addScan(auto){const t=cur(),have=new Set(t.picks.map(p=>p.id)),room=cfg().size-t.picks.length;
