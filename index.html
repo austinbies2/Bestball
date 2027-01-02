@@ -112,13 +112,20 @@ section{padding-block:14px 28px}
 .nw{border-bottom:1px solid var(--line);padding-block:10px}.nw p{margin-top:3px;line-height:1.4}#v-adp a{color:inherit}.nw a{color:inherit;display:inline-block;padding-block:6px}.nw .tmb{min-height:32px}
 .spark{display:block;width:100%;height:70px;margin-top:8px;color:var(--ink)}
 #exList .pr{padding:6px 0;line-height:1.3}#exList .bar{height:6px;margin-top:4px}
+.seg2{display:flex;flex:none;gap:4px}.seg2 button{min-height:36px;padding:0 12px}.seg2 [aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+.gate{display:grid;gap:10px;margin-top:8px}.gate>button{justify-self:start}.jn{border:1px solid var(--line);border-radius:8px;padding:12px;display:grid;gap:8px}.code{font:700 26px/1 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:1px}
+.cl{display:grid;grid-template-columns:64px 1fr 42px 74px;gap:8px;align-items:center;font-size:14px}.cl>*{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cl b,.cl .dim{text-align:right;font-variant-numeric:tabular-nums}.cl .bar{margin:0!important;height:8px!important}.bar i.you{background:var(--wk)}.bar i.him{background:var(--same)}.small.you{color:var(--wk)}.small.him{color:var(--same)}
+#cmList .pr{padding:8px 0;line-height:1.4}#cmFind{padding-block:10px;border-bottom:1px solid var(--line)}#upd{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(70px + env(safe-area-inset-bottom));z-index:9;box-shadow:0 2px 12px #0006;white-space:nowrap}
 #exFind{position:sticky;top:0;z-index:2;background:var(--bg);padding-block:10px;border-bottom:1px solid var(--line)}
 </style>
 <section id="v-pairs" hidden><div class="wrap">
- <h2>Exposures</h2><p class="dim" style="margin-top:4px" id="exSub"></p>
+ <div class="row" style="flex-wrap:nowrap"><h2 class="grow">Exposures</h2><div class="seg2" role="group" aria-label="Whose exposures"><button data-act="cmp" data-v="" id="cm0">Mine</button><button data-act="cmp" data-v="1" id="cm1">Compare</button></div></div><div id="exMine"><p class="dim" style="margin-top:4px" id="exSub"></p>
  <div id="exFind"><input id="exQ" type="search" placeholder="Search player or team" aria-label="Search player or team" autocomplete="off" autocorrect="off">
  <div class="two"><select id="exT" aria-label="Tournament"></select><select id="exG" aria-label="Target"><option value="">Any target</option><option value="set">Has a target</option><option value="low">Below target</option><option value="on">On target</option><option value="high">Above target</option></select></div><div class="pos" id="exPos" role="group" aria-label="Position"></div></div>
- <div id="exList"></div></div></section>
+ <div id="exList"></div></div>
+ <div id="exCmp" hidden><div id="cmGate" class="gate"></div><div id="cmBody" hidden><select id="cmWho" aria-label="Friend" style="margin-top:8px" hidden></select><p class="dim" style="margin-top:4px" id="cmSub"></p>
+ <div id="cmFind"><div class="pos" id="cmV" role="group" aria-label="What to compare" style="grid-template-columns:repeat(3,1fr)"></div><input id="cmQ" type="search" placeholder="Search player or team" aria-label="Search player or team" autocomplete="off" autocorrect="off" style="margin-top:6px"><div class="two"><select id="cmT" aria-label="Tournament"></select><select id="cmS" aria-label="Sort"></select></div><div class="pos" id="cmPos" role="group" aria-label="Position"></div></div>
+ <div id="cmList"></div></div></div></div></section>
 
 <style>
 .tm{border-bottom:1px solid var(--line);padding-block:12px}.tmb{display:block;width:100%;text-align:left;border:0;background:none;padding:0;font-weight:400}.mini{display:flex;flex-wrap:wrap;gap:4px;margin-block:8px}
@@ -145,7 +152,8 @@ section{padding-block:14px 28px}
 </style>
 <section id="v-setup" hidden><div class="wrap">
  <h2>Setup</h2>
- <div class="blk" style="margin-top:16px"><h3>Color scale</h3>
+ <div class="blk" style="margin-top:16px"><h3>Account</h3><div id="acct" class="gate"></div></div>
+ <div class="blk"><h3>Color scale</h3>
   <label class="f" for="sMax"><span>Color is fully red at this share of teams (%)</span><input id="sMax" type="number" inputmode="numeric" min="20" max="100"></label>
   <label class="f" for="sMin"><span>Color reaches full strength once a player is on this many teams</span><input id="sMin" type="number" inputmode="numeric" min="2" max="50"></label>
   <label class="f" for="sSize"><span>Players per team</span><input id="sSize" type="number" inputmode="numeric" min="5" max="30"></label></div>
@@ -169,7 +177,7 @@ section{padding-block:14px 28px}
  <div class="blk"><h3>Add a missing player</h3>
   <div class="add"><input id="aN" placeholder="Player name" aria-label="Player name"><select id="aP" aria-label="Position"><option>WR<option>RB<option>TE<option>QB</select><input id="aT" placeholder="Team" aria-label="Team" maxlength="4"></div>
   <div><button class="go" data-act="addp">Add player</button></div></div>
- <div class="blk"><h3>Backup</h3><p class="dim">Teams are saved only on this device. A backup holds every team, setting and player you added.</p>
+ <div class="blk"><h3>Backup</h3><p class="dim">Without an account, teams are saved only on this device. A backup holds every team, setting and player you added.</p>
   <div class="row"><button class="go" data-act="backup">Save backup file</button><button data-act="copy">Copy backup text</button></div>
   <label for="rFile">Restore from a backup file</label><input id="rFile" type="file" accept=".json,application/json"></div>
  <div class="blk"><h3>Practice teams</h3><p class="dim">Practice teams never count toward your real pairs. Loading samples replaces any earlier samples and keeps practice teams you drafted.</p>
@@ -186,6 +194,7 @@ nav button[aria-current=page]{color:var(--ink);border-top-color:var(--ink)}
 dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:600px;max-height:82%;background:var(--bg);color:var(--ink);border-radius:14px 14px 0 0;overflow-y:auto}
 dialog::backdrop{background:#1008}#sheet{padding:18px 16px 28px}
 </style>
+<button id="upd" class="go" data-act="upd" hidden>Update ready. Tap to refresh</button>
 <nav aria-label="Views"><div class="wrap" id="nav"></div></nav>
 <div id="toast" role="status" hidden></div>
 <dialog id="dlg" aria-label="Player details"><div id="sheet"></div></dialog>
@@ -447,6 +456,7 @@ Christian Kirk|WR|SF
 {
 const $=i=>document.getElementById(i), esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const LS={get(k,d){try{return JSON.parse(localStorage.getItem('bb-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('bb-'+k,JSON.stringify(v));LS.ok=true}catch{LS.ok=false}},ok:true};
+const VER='76ddce6a49';
 const POS=['QB','RB','WR','TE'];
 const slug=n=>n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[.'’]/g,'').replace(/\s+(jr|sr|ii|iii|iv|v)$/,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const last=n=>n.replace(/\s+(Jr\.?|Sr\.?|II|III|IV)$/,'').split(' ').slice(1).join(' ')||n;
@@ -455,7 +465,7 @@ const last=n=>n.replace(/\s+(Jr\.?|Sr\.?|II|III|IV)$/,'').split(' ').slice(1).jo
 let srv=LS.get('srv',{}), out=LS.get('out',{}), db=null, sending=false, dead='';
 let docs={};
 const merge=()=>{docs={...srv};for(const k in out)out[k]===null?delete docs[k]:docs[k]=out[k]};merge();
-const put=(path,data)=>{srv=LS.get('srv',srv);data===null?delete srv[path]:srv[path]=data;LS.set('srv',srv);merge();note()};
+const put=(path,data)=>{srv=LS.get('srv',srv);data===null?delete srv[path]:srv[path]=data;LS.set('srv',srv);merge();mark(path,data);note()};
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 async function flush(){
   if(!db||sending||dead)return note();
@@ -703,7 +713,7 @@ function rosterView(t,head){const s=cfg();
 
 const setHtml=(e,s)=>{if(e._h!==s){e._h=s;e.innerHTML=s}}; // leaves an open menu alone when nothing changed
 const has=(p,q)=>!q||slug(p.n).replace(/-/g,' ').includes(q)||p.t.toLowerCase()===q;
-function pairs(){const on=index(null,inT),all=teams(),mine=all.filter(inT),tot=mine.length,$$=spent(mine),q=slug($('exQ').value.trim()).replace(/-/g,' '),g=ui.exG||'';
+function pairs(){$('exMine').hidden=!!ui.cmp;$('exCmp').hidden=!ui.cmp;$('cm0').setAttribute('aria-pressed',!ui.cmp);$('cm1').setAttribute('aria-pressed',!!ui.cmp);if(ui.cmp){loadFb();return compare()}const on=index(null,inT),all=teams(),mine=all.filter(inT),tot=mine.length,$$=spent(mine),q=slug($('exQ').value.trim()).replace(/-/g,' '),g=ui.exG||'';
   setHtml($('exT'),filtOpts());$('exT').value=ui.exT||'';$('exG').value=g;
   $('exSub').textContent=tot?`Across ${tot} ${ui.mode==='real'?'':'practice '}${tot===1?'team':'teams'}${ui.exT?ui.exT==='-'?' with no tournament':' in '+tourName(ui.exT):''}${$$.any?', '+usd($$.sum)+' entered':''}. ${$$.any&&$$.no?$$.no+($$.no===1?' team has':' teams have')+' no buy-in, so '+($$.no===1?'it is':'they are')+' left out of the dollars. ':''}Tap a player for his pairings and target.`:`No ${ui.mode==='real'?'':'practice '}teams ${all.length?'in this tournament':'yet'}. You can still tap a player to set his target.`;
   $('exPos').innerHTML=['All',...POS].map(p=>`<button data-act="expo" data-v="${p}" aria-pressed="${p===expo}">${p}</button>`).join('');
@@ -771,7 +781,7 @@ function teamsV(){const ts=teams(),vt=ts.find(t=>t.id===view);if(!vt)view=null;
    <button class="tmb" data-act="view" data-id="${esc(t.id)}" aria-label="Open ${esc(t.name)}"><span class="mini">${t.picks.map(p=>`<span class="st ${p.p}">${esc(last(p.n))}</span>`).join('')}</span></button>
    ${open===t.id?`<div class="row"><input id="rn" class="grow" value="${esc(t.name)}" aria-label="Team name" maxlength="40"><button data-act="rename" data-id="${esc(t.id)}">Rename</button></div><label class="row" for="teamT" style="margin-top:8px">Tournament <select id="teamT" class="grow" data-id="${esc(t.id)}">${tourOpts(t.tour,'<option value="">None</option>')}</select></label><div class="row" style="margin-top:8px"><button data-act="resume" data-id="${esc(t.id)}">Change players</button><button data-act="move" data-id="${esc(t.id)}">Move to ${t.practice?'real':'practice'}</button><button class="bad" data-act="del" data-id="${esc(t.id)}">Delete</button></div>`:''}</div>`}).join('')}
 
-function setup(){setHtml($('tList'),tours().map(t=>{const n=Object.keys(docs).filter(k=>k.startsWith('teams/')&&docs[k].tour===t.id).length;return`<div class="tr"><input id="tn-${esc(t.id)}" value="${esc(t.name)}" aria-label="Tournament name" maxlength="60" style="width:100%"><div class="row" style="margin-top:6px;flex-wrap:nowrap"><label class="row grow" for="tf-${esc(t.id)}" style="flex-wrap:nowrap;gap:4px">$<input id="tf-${esc(t.id)}" type="text" inputmode="decimal" value="${t.fee??''}" placeholder="Buy-in" aria-label="Buy-in per team" style="width:84px"><span class="small dim">× ${n} ${n===1?'team':'teams'}${t.fee!=null?' = '+usd(t.fee*n):''}</span></label><button data-act="tname" data-id="${esc(t.id)}">Save</button><button class="bad" data-act="tdel" data-id="${esc(t.id)}" aria-label="Delete ${esc(t.name)}">Delete</button></div></div>`}).join(''));
+function setup(){loadFb();setHtml($('acct'),acct());setHtml($('tList'),tours().map(t=>{const n=Object.keys(docs).filter(k=>k.startsWith('teams/')&&docs[k].tour===t.id).length;return`<div class="tr"><input id="tn-${esc(t.id)}" value="${esc(t.name)}" aria-label="Tournament name" maxlength="60" style="width:100%"><div class="row" style="margin-top:6px;flex-wrap:nowrap"><label class="row grow" for="tf-${esc(t.id)}" style="flex-wrap:nowrap;gap:4px">$<input id="tf-${esc(t.id)}" type="text" inputmode="decimal" value="${t.fee??''}" placeholder="Buy-in" aria-label="Buy-in per team" style="width:84px"><span class="small dim">× ${n} ${n===1?'team':'teams'}${t.fee!=null?' = '+usd(t.fee*n):''}</span></label><button data-act="tname" data-id="${esc(t.id)}">Save</button><button class="bad" data-act="tdel" data-id="${esc(t.id)}" aria-label="Delete ${esc(t.name)}">Delete</button></div></div>`}).join(''));
   if(document.activeElement!==$('sDays'))$('sDays').value=cfg().days.join(', ');
   $('adInfo').textContent=H?`${remote?'Loading by itself from adp.csv':H.sample?'Sample data, not real ADP':'Loaded by hand'}: ${H.times.length} ${H.times.length===1?'day':'updates'}, ${Object.keys(H.pl).length} players, newest ${fmtDay(H.times.at(-1))}.`:'None yet. A file named adp.csv beside this page loads by itself.';
   const s=cfg(),gm=wk17().g;$('gInfo').textContent=!docs['meta/games']?'Using the 2026 season\'s Week 17. Replace it when next season\'s schedule comes out.':gm.length?gm.length+' games: '+gm.join(', '):'Week 17 colors are off.';for(const[i,k]of[['sMax','red'],['sMin','min'],['sSize','size']])if(document.activeElement!==$(i))$(i).value=s[k];
@@ -789,7 +799,7 @@ function info(id){const p=byId[id];if(!p)return;const vt=ui.tab==='teams'&&view?
   <div class="row" style="margin-top:14px"><label for="tgt" style="font-weight:600">Target exposure</label><input id="tgt" data-id="${esc(id)}" type="text" inputmode="decimal" value="${target(id)??''}" placeholder="None" style="width:84px">% <button data-act="tsave" data-id="${esc(id)}">Save</button></div><p class="small" id="aimT" style="margin-top:4px">${sheetAim(id)}</p>
   ${vs.length?`<div class="blk"><h3>${vt?'With the rest of this team':'With the players you hold'}</h3>${vs.map(r=>`<div class="pr ht" style="${tint(r.h)}"><span class="row"><span class="pn">${esc(r.x.n)} ${bond(p,r.x,wo)}</span><span class="small ${tone(r.h)}">${r.k} of his ${r.n} teams, ${pc(r.k,r.n)}%</span></span></div>`).join('')}</div>`:''}
   ${co&&(co.same.length||co.opp.length)?`<div class="blk"><h3>Correlation with this team</h3>${co.same.length?`<p style="margin-top:8px"><span class="tag">Same team</span> ${esc(co.same.map(x=>x.n).join(', '))}</p>`:''}${co.opp.length?`<p style="margin-top:8px"><span class="tag w">Week 17 v ${esc(co.v)}</span> ${esc(co.opp.map(x=>x.n).join(', '))}</p>`:''}</div>`:''}
-  ${newsCard(id)}${adpCard(id)}
+  ${cmpCard(id)}${newsCard(id)}${adpCard(id)}
   <div class="blk"><h3>Pairings</h3>${key(pals.map(o=>o.p))}${pals.length?pals.map(o=>{const h=heat(o.k,n,s);return`<button class="pr ht" data-act="info" data-id="${esc(o.p.id)}" style="${tint(h)}"><span class="row"><span class="pn">${chip(o.p)} ${esc(o.p.n)} ${bond(p,o.p,wo)}</span><span class="small ${tone(h)}">${o.k} of ${n}, ${pc(o.k,n)}%</span></span></button>`}).join(''):'<p class="dim" style="margin-top:6px">He is not on any other team yet.</p>'}</div>`;
   if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0}
 
@@ -904,6 +914,129 @@ $('rFile').addEventListener('change',async e=>{const f=e.target.files[0];e.targe
 $('scanUrl').value=location.href.split('#')[0]+'#scan=';
 const latest=()=>{const n=LS.get('srv',srv);if(same(n,srv))return;srv=n;const u=LS.get('ui',{});ui.mode=u.mode||ui.mode;ui.cur=u.cur??null;merge();loadAdp();render()};
 addEventListener('storage',latest);document.addEventListener('visibilitychange',()=>document.hidden||latest());
+/* ---------- online accounts: each person's teams in Firestore, shared only with people they have linked ---------- */
+const FBV='https://www.gstatic.com/firebasejs/13.5.1/firebase-',FBC={apiKey:'AIzaSyCIg6mA0NPnFFGpsWHPcqlzaFBmbyO2Smg',authDomain:'bestball-wingman.firebaseapp.com',projectId:'bestball-wingman',messagingSenderId:'729160468651',appId:'1:729160468651:web:fa32a8a495e22567770fee'}; // public by design: firestore.rules protects the data
+const COLS=['teams','meta','players','tours','targets'];
+let fb=null,fbWait=null,fbMsg='',me=null,ready=0,pushing=false,pushT,stops=[],links=null,invite='',join=null,joinCode='';
+const syncs=(k,v)=>COLS.includes(k.split('/')[0])&&k!=='meta/adp'&&!v?.sample; // sample teams stay on the device
+const first=n=>String(n||'').trim().split(/\s+/)[0].slice(0,20)||'Friend';
+/* called on every local change: when it changed, and that it still has to go online */
+function mark(k,v){if(!syncs(k,v))return;const ts=LS.get('ts',{}),d=LS.get('dirty',{});ts[k]=Math.max(Date.now(),(ts[k]||0)+1);d[k]=1;LS.set('ts',ts);LS.set('dirty',d);clearTimeout(pushT);pushT=setTimeout(push,700)}
+function loadFb(){return fbWait??=Promise.all(['app','auth','firestore'].map(m=>import(FBV+m+'.js'))).then(([a,u,f])=>{const app=a.initializeApp(FBC);fb={...u,...f,auth:u.getAuth(app),db:f.getFirestore(app)};fbMsg='';u.onAuthStateChanged(fb.auth,signedIn);redraw()}).catch(()=>{fbWait=null;fbMsg='Could not reach the sign-in service. Check your connection and try again.';redraw()})}
+const redraw=()=>{if(ui.tab==='setup'||ui.tab==='pairs')render()};
+function halt(){stops.forEach(f=>f());stops=[];ready=0;links=null;unwatch()}
+function signedIn(u){halt();me=u;if(!u){invite='';return redraw()}
+  const was=LS.get('owner',null);
+  if(was&&was!==u.uid){ // a different person on this device: set their data aside, never mix the two
+    LS.set('keep-'+was,{srv:LS.get('srv',{}),ts:LS.get('ts',{}),dirty:LS.get('dirty',{}),seen:LS.get('seen',{})});
+    const k=LS.get('keep-'+u.uid,{});srv=k.srv||{};LS.set('srv',srv);LS.set('ts',k.ts||{});LS.set('dirty',k.dirty||{});LS.set('seen',k.seen||{});ui.cur=null;view=null;saveUi();merge();loadPlayers();loadAdp()}
+  LS.set('owner',u.uid);const fail=e=>{fbMsg=e.code==='permission-denied'?'The database refused access. Its access rules may not be set up yet.':'Online sync stopped ('+(e.code||'error')+'). Your teams are safe on this device.';redraw()};
+  for(const c of COLS){let got=false;stops.push(fb.onSnapshot(fb.collection(fb.db,'users',u.uid,c),s=>{pull(c,s);if(!got&&!s.metadata.fromCache){got=true;if(++ready===COLS.length)adopt()}},fail))}
+  stops.push(fb.onSnapshot(fb.query(fb.collection(fb.db,'links'),fb.where('members','array-contains',u.uid)),s=>{links=s.docs.map(d=>{const x=d.data(),o=x.members.find(i=>i!==u.uid);return{id:d.id,uid:o,name:first(x.names?.[o])}});if(links.length)invite='';if(pal&&!links.some(l=>l.uid===pal.uid))unwatch();redraw()},fail));
+  redraw();tryJoin()}
+/* changes coming from online: the newest edit of each item wins */
+function pull(c,s){const ts=LS.get('ts',{}),d=LS.get('dirty',{}),seen=LS.get('seen',{});srv=LS.get('srv',srv);let n=0;
+  for(const ch of s.docChanges()){if(ch.type==='removed'||ch.doc.metadata.hasPendingWrites)continue;const k=c+'/'+ch.doc.id,x=ch.doc.data(),t=ts[k]||0;seen[k]=x.u;
+    if(t>x.u){d[k]=1;continue}delete d[k];if(t===x.u)continue;
+    let v=null;if(!x.x)try{v=JSON.parse(x.j)}catch{continue}
+    ts[k]=x.u;v?srv[k]=v:delete srv[k];n++}
+  LS.set('ts',ts);LS.set('dirty',d);LS.set('seen',seen);if(!n)return;LS.set('srv',srv);merge();if(c==='meta'||c==='players')loadPlayers();render()}
+/* everything online has been read: whatever is only on this device goes up */
+function adopt(){const seen=LS.get('seen',{}),ts=LS.get('ts',{}),d=LS.get('dirty',{});for(const k in srv)if(syncs(k,srv[k])&&!(k in seen)){d[k]=1;ts[k]??=srv[k].at||1}LS.set('ts',ts);LS.set('dirty',d);push();redraw()}
+async function push(){if(!me||ready<COLS.length||pushing)return;pushing=true;const uid=me.uid;
+  try{for(;;){const all=LS.get('dirty',{}),ks=Object.keys(all).slice(0,200);if(!ks.length||me?.uid!==uid)break;
+      const s=LS.get('srv',srv),ts=LS.get('ts',{}),seen=LS.get('seen',{}),b=fb.writeBatch(fb.db),sent={};let n=0;
+      for(const k of ks){const v=s[k];sent[k]=ts[k]||1;if(!syncs(k,v)||!v&&!(k in seen))continue;
+        const[c,id]=k.split('/');b.set(fb.doc(fb.db,'users',uid,c,id),{j:v?JSON.stringify(v):'',u:sent[k],x:!v});n++}
+      if(n)await b.commit();if(me?.uid!==uid)break;
+      const d=LS.get('dirty',{}),t=LS.get('ts',{}),sn=LS.get('seen',{});for(const k in sent)if((t[k]||1)===sent[k]){delete d[k];if(s[k]||k in sn)sn[k]=sent[k]}LS.set('dirty',d);LS.set('seen',sn)}
+  }catch(e){fbMsg=e.code==='permission-denied'?'The database refused a change. Your teams are safe on this device.':'Could not save online ('+(e.code||'error')+'). Trying again shortly.';setTimeout(push,30000)}
+  pushing=false;redraw()}
+async function signIn(){if(!fb)return loadFb();fbMsg='';try{await fb.signInWithPopup(fb.auth,new fb.GoogleAuthProvider())}catch(e){const c=e.code||'';
+  fbMsg=/popup-closed|cancelled-popup/.test(c)?'':/popup-blocked/.test(c)?'Your browser blocked the sign-in window. Allow pop-ups for this site, then try again.':'Sign-in did not work ('+(c||'error')+'). If you opened this from a Home Screen app, open it in Safari and try there.';redraw()}}
+/* linking two people: one makes a one-time code, the other accepts it */
+const AB='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',cleanCode=s=>String(s).toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12);
+const showCode=c=>c.replace(/(.{4})(?=.)/g,'$1-');
+async function newInvite(){const code=[...crypto.getRandomValues(new Uint8Array(12))].map(x=>AB[x%32]).join('');
+  try{await fb.setDoc(fb.doc(fb.db,'invites',code),{from:me.uid,name:first(me.displayName),at:fb.serverTimestamp()});invite=code}catch(e){toast('Could not make a code ('+(e.code||'error')+')')}redraw()}
+async function tryJoin(){if(!joinCode||!me)return;const c=joinCode;
+  if(c.length!==12){toast('That code should have 12 letters and numbers');joinCode='';return}
+  try{const d=await fb.getDoc(fb.doc(fb.db,'invites',c)),x=d.exists()&&d.data();
+    if(!x)toast('That code was already used or is not right');else if(x.from===me.uid)toast('That is your own code. Send it to your friend');else join={code:c,uid:x.from,name:first(x.name)}
+  }catch(e){toast('Could not check that code ('+(e.code||'error')+')')}joinCode='';redraw()}
+async function acceptJoin(){const j=join,m=[me.uid,j.uid].sort(),b=fb.writeBatch(fb.db);
+  b.set(fb.doc(fb.db,'links',m.join('_')),{members:m,names:{[me.uid]:first(me.displayName),[j.uid]:j.name},code:j.code,at:fb.serverTimestamp()});b.delete(fb.doc(fb.db,'invites',j.code));
+  try{await b.commit();toast('You and '+j.name+' are connected')}catch(e){toast(links?.some(l=>l.uid===j.uid)?'You two are already connected':'That code has expired. Ask for a new one')}join=null;redraw()}
+const waiting=()=>Object.keys(LS.get('dirty',{})).filter(k=>syncs(k,docs[k])).length;
+function acct(){const msg=fbMsg?`<p class="small" style="color:var(--red)">${esc(fbMsg)}</p>`:'';
+  if(!me)return`<p class="dim">Sign in to keep your teams backed up online and compare exposures with a friend. Only people you connect with can see your teams.</p>${joinCode?'<p>Sign in first, then you can accept the invite.</p>':''}${msg}<button class="go" data-act="fbin"${!fb&&!fbMsg?' disabled':''}>${fb||fbMsg?'Sign in with Google':'Loading…'}</button>`;
+  const w=waiting();
+  return`<p class="dim">Signed in as ${esc(me.email||me.displayName||'')}. ${ready<COLS.length?'Loading your teams…':w?w+(w===1?' change is':' changes are')+' waiting to save online.':'Everything is saved online.'}</p>${msg}
+  ${join?`<div class="jn"><p><b>${esc(join.name)}</b> wants to connect. You will each be able to see the other's teams, buy-ins and exposures, but not change them.</p><div class="row"><button class="go" data-act="fbyes">Accept</button><button data-act="fbno">Not now</button></div></div>`:''}
+  ${(links||[]).map(l=>`<div class="row"><span class="grow">Connected with <b>${esc(l.name)}</b></span><button class="bad" data-act="fbcut" data-id="${esc(l.id)}">Disconnect</button></div>`).join('')}
+  ${invite?`<div class="jn"><p>Send this to your friend. It works once and expires in 7 days.</p><p class="code">${showCode(invite)}</p><button class="go" data-act="fbshare">Share invite link</button></div>`:`<div class="row"><button data-act="fbinv">${links?.length?'Invite someone else':'Invite a friend'}</button></div>`}
+  <div class="row"><input id="joinC" class="grow" placeholder="Got a code? Enter it" aria-label="Invite code" autocapitalize="characters" autocomplete="off" autocorrect="off" maxlength="16"><button data-act="fbjoin">Check</button></div>
+  <div class="row"><button data-act="fbout">Sign out</button></div>`}
+
+/* ---------- compare with a friend ---------- */
+let pal=null,cmpPos='All';
+function unwatch(){pal?.stop.forEach(f=>f());pal=null}
+function watch(l){if(pal?.uid===l.uid)return;unwatch();const p=pal={uid:l.uid,name:l.name,teams:null,tours:null,err:'',stop:[]};
+  for(const c of['teams','tours'])p.stop.push(fb.onSnapshot(fb.collection(fb.db,'users',l.uid,c),s=>{if(s.metadata.fromCache&&!s.size)return;const o={};s.forEach(d=>{const x=d.data();if(x.x)return;try{const v=JSON.parse(x.j);if(v&&typeof v==='object')o[d.id]=v}catch{}});
+    p[c]=c==='tours'?o:Object.entries(o).filter(([,t])=>Array.isArray(t.picks)).map(([id,t])=>({id,name:String(t.name||'Team'),at:+t.at||0,practice:!!t.practice,tour:typeof t.tour==='string'?t.tour:'',picks:t.picks.filter(x=>x&&typeof x.id==='string'&&typeof x.n==='string'&&POS.includes(x.p)).map(x=>({id:x.id,n:x.n,p:x.p,t:String(x.t||'')}))}));
+    if(pal===p)redraw()},()=>{p.err='Could not load these teams.';if(pal===p)redraw()}))}
+/* one side of the comparison: teams, dollars, and how often each player shows up */
+function side(ts,tourOf){const on={},who={};let sum=0,any=false;for(const t of ts){const f=tourOf(t.tour)?.fee,fee=typeof f==='number'&&f>=0?f:null;if(fee!=null){sum+=fee;any=true}
+    for(const p of t.picks){const o=on[p.id]??={s:new Set,m:0};if(!o.s.has(t.id)){o.s.add(t.id);o.m+=fee||0}who[p.id]??=p}}
+  return{ts,n:ts.length,on,who,sum,any}}
+function sides(){const nm=t=>String(t?.name||'').trim(),low=s=>s.toLowerCase(),mt=i=>i?docs['tours/'+i]:null,ht=i=>i?pal.tours[i]:null,f=ui.cmT||'';
+  const mine=teams(),his=pal.teams.filter(t=>t.practice===(ui.mode!=='real')),names=new Map;for(const n of[...mine.map(t=>nm(mt(t.tour))),...his.map(t=>nm(ht(t.tour)))])if(n&&!names.has(low(n)))names.set(low(n),n);
+  if(f&&!names.has(f))ui.cmT='';const g=ui.cmT||'',ok=o=>t=>!g||low(nm(o(t.tour)))===g;
+  return{a:side(mine.filter(ok(mt)),mt),b:side(his.filter(ok(ht)),ht),names,ht}}
+const sh=(s,i)=>s.n?(s.on[i]?.s.size||0)/s.n*100:0;
+function compare(){const l=(links||[]).find(x=>x.uid===ui.pal)||links?.[0],gate=!me||!l;$('cmGate').hidden=!gate&&!join;$('cmBody').hidden=gate;if(gate||join)setHtml($('cmGate'),acct());if(gate)return;
+  watch(l);setHtml($('cmWho'),links.map(x=>`<option value="${esc(x.uid)}">${esc(x.name)}</option>`).join(''));$('cmWho').value=l.uid;$('cmWho').hidden=links.length<2;
+  if(pal.err||!pal.teams||!pal.tours){$('cmSub').textContent=pal.err||'Loading '+l.name+'’s teams…';$('cmFind').hidden=true;$('cmList').innerHTML='';return}
+  const{a,b,names,ht}=sides(),V=ui.cmV||'players',q=slug($('cmQ').value.trim()).replace(/-/g,' '),N=esc(pal.name);$('cmFind').hidden=false;
+  const cnt=s=>s.n+(s.n===1?' team':' teams')+(s.any?', '+usd(s.sum):'');$('cmSub').textContent=`${ui.mode==='real'?'Real':'Practice'} teams. You: ${cnt(a)}. ${pal.name}: ${cnt(b)}.`;
+  setHtml($('cmT'),'<option value="">All tournaments</option>'+[...names].sort((x,y)=>x[1].localeCompare(y[1])).map(([k,n])=>`<option value="${esc(k)}">${esc(n)}</option>`).join(''));$('cmT').value=ui.cmT||'';
+  setHtml($('cmS'),[['gap','Biggest gap'],['sum','Most combined'],['you','Most yours'],['him','Most '+pal.name]].map(([v,t])=>`<option value="${v}">${esc(t)}</option>`).join(''));$('cmS').value=ui.cmS||'gap';$('cmS').hidden=V!=='players';
+  $('cmV').innerHTML=[['players','Players'],['pairs','Pairs'],['teams',pal.name+'’s teams']].map(([v,t])=>`<button data-act="cmv" data-v="${v}" aria-pressed="${v===V}">${esc(t)}</button>`).join('');
+  $('cmPos').hidden=V!=='players';$('cmPos').innerHTML=['All',...POS].map(p=>`<button data-act="cmpos" data-v="${p}" aria-pressed="${p===cmpPos}">${p}</button>`).join('');
+  const P=i=>byId[i]||a.who[i]||b.who[i],none='<div class="empty"><p>';
+  const line=(w,s,i,c)=>{const k=s.on[i]?.s.size||0,v=Math.round(sh(s,i));return`<span class="cl"><span>${w}</span><span class="bar"><i class="${c}" style="width:${v}%"></i></span><b>${v}%</b><span class="dim">${s.any&&k?usd(s.on[i].m):k+' of '+s.n}</span></span>`};
+  if(!b.n&&!a.n){$('cmList').innerHTML=none+`Neither of you has ${ui.mode==='real'?'real':'practice'} teams here yet.</p></div>`;return}
+  if(V==='players'){const S=ui.cmS||'gap',T=a.n+b.n,val={gap:i=>Math.abs(sh(a,i)-sh(b,i)),sum:i=>((a.on[i]?.s.size||0)+(b.on[i]?.s.size||0))/T*100,you:i=>sh(a,i),him:i=>sh(b,i)}[S];
+    const ids=[...new Set([...Object.keys(a.on),...Object.keys(b.on)])].filter(i=>(cmpPos==='All'||P(i).p===cmpPos)&&has(P(i),q)).map(i=>[i,val(i)]).sort((x,y)=>y[1]-x[1]||P(x[0]).n.localeCompare(P(y[0]).n));
+    $('cmList').innerHTML=ids.map(([i])=>{const p=P(i),d=Math.round(sh(a,i))-Math.round(sh(b,i)),c=Math.round(((a.on[i]?.s.size||0)+(b.on[i]?.s.size||0))/T*100);
+      return`<button class="pr" data-act="info" data-id="${esc(i)}"><span class="row"><span>${chip(p)} <b>${esc(p.n)}</b> <span class="small dim">${esc(p.t)}</span></span><span class="small ${S==='sum'||!d?'dim':d>0?'you':'him'}" style="flex:none;font-weight:600">${S==='sum'?c+'% combined':d?(d>0?'You':N)+' +'+Math.abs(d):'Even'}</span></span>${line('You',a,i,'you')}${line(N,b,i,'him')}</button>`}).join('')||none+'No player matches.</p></div>';return}
+  if(V==='pairs'){const count=s=>{const m=new Map;for(const t of s.ts){const x=[...new Set(t.picks.map(p=>p.id))].sort();for(let i=0;i<x.length;i++)for(let j=i+1;j<x.length;j++){const k=x[i]+'|'+x[j];m.set(k,(m.get(k)||0)+1)}}return m};
+    const A=count(a),B=count(b),o=wk17().o,rows=[];for(const[k,x]of A){const y=B.get(k);if(!y)continue;const[i,j]=k.split('|').map(P);if(q&&!has(i,q)&&!has(j,q))continue;rows.push({i,j,x,y,v:Math.min(x/a.n,y/b.n),z:x/a.n+y/b.n})}
+    rows.sort((x,y)=>y.v-x.v||y.z-x.z);$('cmList').innerHTML=(rows.length?'<p class="small dim" style="padding-top:8px">Pairs that are on teams for both of you, heaviest first.</p>':'')+rows.slice(0,60).map(r=>`<div class="pr"><span class="row"><span class="pn">${chip(r.i)} ${esc(r.i.n)} <span class="dim">+</span> ${chip(r.j)} ${esc(r.j.n)} ${bond(r.i,r.j,o)}</span></span><span class="small dim">You ${r.x} of ${a.n} (${pc(r.x,a.n)}%), ${N} ${r.y} of ${b.n} (${pc(r.y,b.n)}%)</span></div>`).join('')||none+'No pair is on teams for both of you yet.</p></div>';return}
+  const ms=a.ts.map(t=>new Set(t.picks.map(p=>p.id)));
+  $('cmList').innerHTML=b.ts.filter(t=>!q||t.picks.some(p=>has(p,q))||t.name.toLowerCase().includes(q)).sort((x,y)=>y.at-x.at).map(t=>{let m=0,mi=-1;const x=new Set(t.picks.map(p=>p.id));ms.forEach((s,i)=>{const k=both(x,s);if(k>m){m=k;mi=i}});const tr=ht(t.tour),f=tr?.fee;
+    return`<div class="tm"><h3>${esc(t.name)}</h3><span class="small dim">${tr?esc(String(tr.name||''))+(typeof f==='number'?', '+usd(f):'')+'. ':''}${t.picks.length} players${mi>=0?`. Closest to your ${esc(a.ts[mi].name)}, ${m} shared`:''}</span><div class="mini">${POS.flatMap(s=>t.picks.filter(p=>p.p===s)).map(p=>`<span class="st ${p.p}">${esc(last(p.n))}</span>`).join('')}</div></div>`}).join('')||none+N+' has no teams to show.</p></div>'}
+/* the player sheet while comparing: his pairings on both sides */
+function cmpCard(id){if(ui.tab!=='pairs'||!ui.cmp||!pal?.teams||!pal.tours)return'';const{a,b}=sides(),x=a.on[id]?.s||new Set,y=b.on[id]?.s||new Set,N=esc(pal.name);if(!y.size)return`<div class="blk"><h3>Compared with ${N}</h3><p class="dim" style="margin-top:6px">${N} does not have him on any team.</p></div>`;
+  const P=i=>byId[i]||a.who[i]||b.who[i],r=[...new Set([...Object.keys(a.on),...Object.keys(b.on)])].filter(i=>i!==id).map(i=>({p:P(i),u:both(x,a.on[i]?.s),h:both(y,b.on[i]?.s)})).filter(o=>o.h).sort((m,n)=>n.h-m.h||n.u-m.u);
+  return`<div class="blk"><h3>Compared with ${N}</h3><p class="dim" style="margin:6px 0">You have him on ${x.size} of ${a.n} teams, ${N} on ${y.size} of ${b.n}. ${N} pairs him most with:</p>${r.slice(0,10).map(o=>`<div class="pr"><span class="row"><span class="pn">${chip(o.p)} ${esc(o.p.n)}</span><span class="small">${N} ${o.h} of ${y.size}, you ${o.u} of ${x.size}</span></span></div>`).join('')}</div>`}
+Object.assign(act,{
+ cmp(b){ui.cmp=b.dataset.v==='1';saveUi();if(ui.cmp)loadFb();top0()},
+ cmv(b){ui.cmV=b.dataset.v;saveUi()},cmpos(b){cmpPos=b.dataset.v},
+ fbin(){signIn();return 1},fbinv(){newInvite();return 1},fbyes(){acceptJoin();return 1},fbno(){join=null},
+ fbjoin(b){joinCode=cleanCode(b.parentNode.querySelector('input').value);if(!joinCode)toast('Enter the code first');tryJoin();return 1},
+ fbshare(){const url=location.origin+location.pathname+'#join='+invite,copy=()=>navigator.clipboard.writeText(url).then(()=>toast('Invite link copied'),()=>toast('Read the code to your friend instead'));navigator.share?navigator.share({title:'Best Ball Wingman',text:'Compare best ball teams with me',url}).catch(e=>e.name==='AbortError'||copy()):copy();return 1},
+ fbcut(b){if(!arm(b))return 1;fb.deleteDoc(fb.doc(fb.db,'links',b.dataset.id)).then(()=>toast('Disconnected. You can no longer see each other’s teams.'),e=>toast('Could not disconnect ('+(e.code||'error')+')'));return 1},
+ fbout(){const w=waiting();fb.signOut(fb.auth).then(()=>toast(w?'Signed out. '+w+' changes will save online next time you sign in.':'Signed out. Your teams are still on this device.'));return 1},
+ upd(){location.reload();return 1}});
+document.addEventListener('change',e=>{const k={cmWho:'pal',cmT:'cmT',cmS:'cmS'}[e.target.id];if(k){ui[k]=e.target.value;saveUi();e.target.blur();render()}});
+$('cmQ').addEventListener('input',()=>compare());
+function takeJoin(){const m=/^#join=([\w-]+)/.exec(location.hash);if(!m)return;try{history.replaceState(null,'',location.pathname+location.search)}catch{}joinCode=cleanCode(m[1]);ui.tab='setup';saveUi();loadFb();if(me)tryJoin();top0()}
+addEventListener('hashchange',()=>{takeJoin();render()});
+/* a newer version of this page is online */
+let verAt=0;async function newer(){if(document.hidden||!/^http/.test(location.protocol)||Date.now()-verAt<3e5)return;verAt=Date.now();try{const t=await(await fetch(location.pathname,{cache:'reload'})).text(),v=/const VER='(\w+)'/.exec(t);if(v&&v[1]!==VER)$('upd').hidden=false}catch{}}
+document.addEventListener('visibilitychange',newer);setInterval(newer,6e5);setTimeout(newer,4000);
+takeJoin();if(LS.get('owner',null)||ui.cmp&&ui.tab==='pairs')loadFb();
 takeScan();render();fetchAdp();fetchNews();
 }
 </script></body></html>

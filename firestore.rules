@@ -1,0 +1,43 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signedIn() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+    function pair(a, b) { return a < b ? a + '_' + b : b + '_' + a; }
+    function linked(uid) { return exists(/databases/$(db)/documents/links/$(pair(uid, me()))); }
+
+    match /users/{uid}/{col}/{id} {
+      allow read: if signedIn() && (me() == uid || (col in ['teams', 'tours'] && linked(uid)));
+      allow create, update: if signedIn() && me() == uid
+        && col in ['teams', 'meta', 'players', 'tours', 'targets']
+        && request.resource.data.keys().hasOnly(['j', 'u', 'x'])
+        && request.resource.data.j is string && request.resource.data.j.size() < 900000
+        && request.resource.data.u is int && request.resource.data.x is bool;
+      allow delete: if signedIn() && me() == uid;
+    }
+
+    match /invites/{code} {
+      allow get: if signedIn();
+      allow create: if signedIn() && code.size() == 12
+        && request.resource.data.keys().hasOnly(['from', 'name', 'at'])
+        && request.resource.data.from == me() && request.resource.data.at == request.time
+        && request.resource.data.name is string && request.resource.data.name.size() <= 40;
+      allow delete: if signedIn() && (resource.data.from == me()
+        || existsAfter(/databases/$(db)/documents/links/$(pair(resource.data.from, me()))));
+    }
+
+    match /links/{id} {
+      function other() { return request.resource.data.members[0] == me() ? request.resource.data.members[1] : request.resource.data.members[0]; }
+      function invite() { return get(/databases/$(db)/documents/invites/$(request.resource.data.code)).data; }
+      allow read: if signedIn() && me() in resource.data.members;
+      allow create: if signedIn() && request.resource.data.members.size() == 2
+        && me() in request.resource.data.members && other() != me()
+        && id == pair(other(), me())
+        && request.resource.data.keys().hasOnly(['members', 'names', 'code', 'at'])
+        && request.resource.data.at == request.time
+        && invite().from == other() && request.time < invite().at + duration.value(7, 'd')
+        && !existsAfter(/databases/$(db)/documents/invites/$(request.resource.data.code));
+      allow delete: if signedIn() && me() in resource.data.members;
+    }
+  }
+}
